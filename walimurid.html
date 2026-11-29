@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Wali Murid - Bandar Kids Soccer School</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #d32f2f;
+            --primary-hover: #b71c1c;
+            --bg-color: #f4f7f6;
+            --text-dark: #333;
+            --text-light: #666;
+            --white: #ffffff;
+            --border-color: #e0e0e0;
+            --success: #2e7d32;
+            --success-bg: #e8f5e9;
+            --danger: #c62828;
+            --danger-bg: #ffebee;
+            --info: #1565c0;
+            --info-bg: #e3f2fd;
+            --warning: #ef6c00;
+            --warning-bg: #fff3e0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg-color); color: var(--text-dark); line-height: 1.6; }
+
+        nav {
+            background: var(--white); padding: 12px 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 42px; }
+        .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+        .brand-name { font-size: 20px; font-weight: 700; color: var(--primary-color); letter-spacing: 0.5px; }
+        .brand-sub { font-size: 9px; font-weight: 600; color: var(--primary-color); }
+        .brand-loc { font-size: 7px; color: var(--text-dark); }
+
+        .nav-right { display: flex; align-items: center; gap: 10px; }
+        .user-chip {
+            display: flex; align-items: center; gap: 8px;
+            background: #fafafa; padding: 6px 12px; border-radius: 20px;
+            font-size: 13px; font-weight: 600; color: var(--text-dark);
+            border: 1px solid var(--border-color);
+        }
+        .user-chip i { color: var(--primary-color); }
+        .btn-nav-icon {
+            width: 38px; height: 38px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--white); color: var(--primary-color);
+            border: 1.5px solid var(--primary-color); cursor: pointer;
+            font-size: 15px; transition: all 0.2s;
+        }
+        .btn-nav-icon:hover { background: var(--primary-color); color: var(--white); }
+
+        .layout {
+            display: flex; gap: 20px; padding: 25px 5%;
+            max-width: 1400px; margin: 0 auto; align-items: flex-start;
+        }
+        .sidebar {
+            width: 240px; flex-shrink: 0;
+            background: var(--white); border-radius: 12px;
+            padding: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            position: sticky; top: 90px;
+        }
+        .sidebar-title {
+            font-size: 11px; text-transform: uppercase; color: var(--text-light);
+            letter-spacing: 1px; font-weight: 700; padding: 8px 10px; margin-bottom: 5px;
+        }
+        .tab-btn {
+            display: flex; align-items: center; gap: 10px;
+            width: 100%; padding: 11px 14px;
+            background: transparent; border: none; border-radius: 8px;
+            font-size: 14px; font-weight: 600; color: var(--text-dark);
+            cursor: pointer; text-align: left; transition: all 0.2s;
+            margin-bottom: 4px; font-family: inherit;
+        }
+        .tab-btn i { width: 18px; color: var(--text-light); }
+        .tab-btn:hover { background: #fdf0f0; color: var(--primary-color); }
+        .tab-btn:hover i { color: var(--primary-color); }
+        .tab-btn.active { background: var(--primary-color); color: var(--white); }
+        .tab-btn.active i { color: var(--white); }
+
+        .content { flex: 1; min-width: 0; }
+        .tab-content { display: none; animation: fadeIn 0.25s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--white); border-radius: 12px;
+            padding: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            font-size: 20px; color: var(--primary-color);
+            margin-bottom: 5px; display: flex; align-items: center; gap: 10px;
+        }
+        .card .card-sub { color: var(--text-light); font-size: 13px; margin-bottom: 22px; }
+
+        /* Child selector */
+        .child-selector-bar {
+            display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+            background: var(--white); padding: 14px 20px;
+            border-radius: 12px; margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            border-left: 4px solid var(--primary-color);
+        }
+        .child-selector-bar label {
+            font-size: 13px; font-weight: 600; color: var(--text-dark);
+        }
+        .child-selector-bar select {
+            padding: 9px 14px; border: 1px solid var(--border-color);
+            border-radius: 8px; font-size: 14px; font-family: inherit;
+            outline: none; min-width: 200px; font-weight: 600;
+            color: var(--primary-color);
+        }
+        .child-selector-bar select:focus { border-color: var(--primary-color); }
+
+        /* Stats */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px; margin-bottom: 20px;
+        }
+        .stat-card {
+            background: var(--white); padding: 18px;
+            border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            border-left: 4px solid var(--primary-color); position: relative;
+        }
+        .stat-card .stat-icon {
+            position: absolute; top: 16px; right: 16px;
+            width: 38px; height: 38px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; background: #fdf0f0; color: var(--primary-color);
+        }
+        .stat-card .stat-label {
+            font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+            color: var(--text-light); font-weight: 700; margin-bottom: 5px;
+        }
+        .stat-card .stat-value { font-size: 22px; font-weight: 700; color: var(--text-dark); line-height: 1.2; }
+        .stat-card .stat-note { font-size: 11px; color: var(--text-light); margin-top: 3px; }
+        .stat-card.blue { border-left-color: var(--info); }
+        .stat-card.blue .stat-icon { background: var(--info-bg); color: var(--info); }
+        .stat-card.green { border-left-color: var(--success); }
+        .stat-card.green .stat-icon { background: var(--success-bg); color: var(--success); }
+        .stat-card.orange { border-left-color: var(--warning); }
+        .stat-card.orange .stat-icon { background: var(--warning-bg); color: var(--warning); }
+        .stat-card.red { border-left-color: var(--danger); }
+        .stat-card.red .stat-icon { background: var(--danger-bg); color: var(--danger); }
+
+        /* Alerts */
+        .alert {
+            padding: 12px 15px; border-radius: 8px; margin-bottom: 15px;
+            font-size: 13px; display: none;
+        }
+        .alert-warning { background: var(--warning-bg); color: var(--warning); border: 1px solid #ffcc80; }
+        .alert-info { background: var(--info-bg); color: var(--info); border: 1px solid #90caf9; }
+        .alert-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #ffcdd2; }
+
+        /* Jadwal card */
+        .jadwal-mini {
+            display: flex; gap: 14px; align-items: center;
+            padding: 14px 16px; background: #fafafa;
+            border-radius: 10px; margin-bottom: 10px;
+            border-left: 3px solid var(--primary-color);
+        }
+        .jadwal-mini .date-box {
+            text-align: center; min-width: 56px;
+            background: #fdf0f0; border-radius: 8px; padding: 6px;
+        }
+        .jadwal-mini .date-box .day { font-size: 18px; font-weight: 700; color: var(--primary-color); line-height: 1; }
+        .jadwal-mini .date-box .month { font-size: 9px; text-transform: uppercase; font-weight: 700; color: var(--text-light); margin-top: 2px; }
+        .jadwal-mini .info { flex: 1; min-width: 0; }
+        .jadwal-mini .info h4 { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+        .jadwal-mini .info .meta { font-size: 11px; color: var(--text-light); display: flex; flex-wrap: wrap; gap: 10px; }
+
+        /* Table */
+        .table-wrapper { overflow-x: auto; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 450px; }
+        table th {
+            background: #fafafa; padding: 11px 14px; text-align: left;
+            font-weight: 700; font-size: 11px; color: var(--text-light);
+            text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        table td { padding: 11px 14px; border-bottom: 1px solid var(--border-color); }
+        table tr:hover { background: #fafafa; }
+        .empty-row td { text-align: center; color: var(--text-light); font-style: italic; padding: 30px 14px; }
+
+        /* Badge */
+        .badge {
+            display: inline-block; padding: 3px 10px; border-radius: 20px;
+            font-size: 11px; font-weight: 700; white-space: nowrap;
+        }
+        .badge-hadir { background: var(--success-bg); color: var(--success); }
+        .badge-sakit { background: var(--warning-bg); color: var(--warning); }
+        .badge-izin { background: var(--info-bg); color: var(--info); }
+        .badge-alpa { background: var(--danger-bg); color: var(--danger); }
+        .badge-lunas { background: var(--success-bg); color: var(--success); }
+        .badge-belum { background: var(--danger-bg); color: var(--danger); }
+        .badge-u8 { background: #fce4ec; color: #ad1457; }
+        .badge-u10 { background: #f3e5f5; color: #6a1b9a; }
+        .badge-u12 { background: #e3f2fd; color: #0d47a1; }
+        .badge-u14 { background: #e8f5e9; color: #1b5e20; }
+        .badge-u16 { background: #fff3e0; color: #e65100; }
+        .badge-latihan { background: var(--info-bg); color: var(--info); }
+        .badge-pertandingan { background: var(--danger-bg); color: var(--danger); }
+
+        /* Buttons */
+        .btn-primary {
+            background: var(--primary-color); color: var(--white);
+            border: none; padding: 11px 22px; border-radius: 8px;
+            font-weight: 600; font-size: 14px; cursor: pointer;
+            transition: background 0.3s; font-family: inherit;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary {
+            background: #f0f0f0; color: var(--text-dark); border: none;
+            padding: 9px 18px; border-radius: 8px; font-weight: 600;
+            font-size: 13px; cursor: pointer; font-family: inherit;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-secondary:hover { background: #e0e0e0; }
+        .btn-action {
+            padding: 8px 14px; border-radius: 8px; font-size: 12.5px;
+            font-weight: 600; cursor: pointer; border: none;
+            font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-outline {
+            background: var(--white); color: var(--primary-color);
+            border: 1.5px solid var(--primary-color);
+        }
+        .btn-outline:hover { background: var(--primary-color); color: #fff; }
+        .btn-pdf { background: var(--danger); color: #fff; }
+        .btn-pdf:hover { background: #b71c1c; }
+
+        /* Filter bar */
+        .filter-bar {
+            display: flex; gap: 10px; margin-bottom: 15px;
+            flex-wrap: wrap; align-items: center;
+        }
+        .filter-bar label { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+        .filter-bar select, .filter-bar input {
+            padding: 8px 12px; border: 1px solid var(--border-color);
+            border-radius: 8px; font-size: 13px; font-family: inherit;
+            outline: none;
+        }
+        .filter-bar select:focus, .filter-bar input:focus { border-color: var(--primary-color); }
+
+        /* Profile */
+        .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .profile-section h3 {
+            font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;
+            color: var(--text-light); font-weight: 700; margin-bottom: 12px;
+            padding-bottom: 8px; border-bottom: 1px solid var(--border-color);
+        }
+        .info-row {
+            display: grid; grid-template-columns: 130px 1fr;
+            gap: 8px; font-size: 13px; margin-bottom: 8px;
+        }
+        .info-row .info-label { color: var(--text-light); font-weight: 600; }
+        .info-row .info-value { color: var(--text-dark); word-break: break-word; }
+        .doc-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+        .doc-item {
+            background: #fafafa; padding: 10px 12px;
+            border-radius: 8px; border: 1px solid var(--border-color);
+            font-size: 12px;
+        }
+        .doc-item .doc-label {
+            font-size: 10px; text-transform: uppercase;
+            color: var(--text-light); font-weight: 700;
+            letter-spacing: 0.5px; margin-bottom: 4px;
+        }
+        .doc-item .doc-file { font-weight: 600; color: var(--text-dark); word-break: break-all; }
+
+        /* Raport score */
+        .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .score-item {
+            background: #fafafa; padding: 12px; border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+        .score-item .score-label {
+            display: block; font-size: 11px; font-weight: 600;
+            color: var(--text-light); margin-bottom: 6px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .score-item .score-value {
+            font-size: 22px; font-weight: 700; color: var(--primary-color);
+            text-align: center;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.55); z-index: 1000;
+            justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: var(--white); border-radius: 12px; padding: 25px;
+            max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: popIn 0.25s ease;
+        }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .modal h3 {
+            color: var(--primary-color); margin-bottom: 15px;
+            font-size: 18px; display: flex; align-items: center; gap: 8px;
+        }
+        .modal-actions {
+            display: flex; justify-content: flex-end; gap: 10px;
+            margin-top: 22px; padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @media (max-width: 900px) {
+            .layout { flex-direction: column; padding: 15px; gap: 15px; }
+            .sidebar {
+                width: 100%; position: static;
+                display: flex; overflow-x: auto;
+                padding: 10px; gap: 6px;
+                scrollbar-width: none; border-radius: 10px;
+            }
+            .sidebar::-webkit-scrollbar { display: none; }
+            .sidebar-title { display: none; }
+            .tab-btn {
+                flex-shrink: 0; margin-bottom: 0;
+                width: auto; padding: 9px 14px;
+                font-size: 13px; white-space: nowrap;
+            }
+            .card { padding: 18px; }
+            .card h2 { font-size: 17px; }
+            .profile-grid { grid-template-columns: 1fr; }
+            .doc-list { grid-template-columns: 1fr; }
+            .score-grid { grid-template-columns: 1fr 1fr; }
+            .brand-name { font-size: 16px; }
+            .brand-sub { font-size: 8px; }
+            .brand-loc { font-size: 6px; }
+            .logo img { height: 34px; }
+            .user-chip { padding: 5px 8px; font-size: 11px; }
+            .user-chip span.name { display: none; }
+            .btn-nav-icon { width: 34px; height: 34px; font-size: 13px; }
+            .child-selector-bar { padding: 12px; }
+            .child-selector-bar select { width: 100%; min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">
+            <img src="logobankid.png" alt="Logo Bandar Kids">
+            <div class="logo-text">
+                <span class="brand-name">BANKID</span>
+                <span class="brand-sub">BANDAR KIDS SOCCER SCHOOL</span>
+                <span class="brand-loc">Kediri, Jawa Timur</span>
+            </div>
+        </div>
+        <div class="nav-right">
+            <div class="user-chip">
+                <i class="fa-solid fa-user"></i>
+                <span class="name" id="nav-user-name">Wali Murid</span>
+            </div>
+            <button class="btn-nav-icon" title="Logout" onclick="logout()">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-title">Menu Wali Murid</div>
+            <button class="tab-btn active" data-tab="ringkasan" onclick="switchTab('ringkasan')">
+                <i class="fa-solid fa-house"></i> <span>Ringkasan</span>
+            </button>
+            <button class="tab-btn" data-tab="kehadiran" onclick="switchTab('kehadiran')">
+                <i class="fa-solid fa-clipboard-check"></i> <span>Kehadiran</span>
+            </button>
+            <button class="tab-btn" data-tab="raport" onclick="switchTab('raport')">
+                <i class="fa-solid fa-file-lines"></i> <span>Raport</span>
+            </button>
+            <button class="tab-btn" data-tab="keuangan" onclick="switchTab('keuangan')">
+                <i class="fa-solid fa-wallet"></i> <span>Keuangan</span>
+            </button>
+            <button class="tab-btn" data-tab="profil" onclick="switchTab('profil')">
+                <i class="fa-solid fa-user"></i> <span>Profil Anak</span>
+            </button>
+        </aside>
+
+        <main class="content">
+
+            <!-- Child Selector -->
+            <div class="child-selector-bar">
+                <label><i class="fa-solid fa-child" style="color:var(--primary-color);"></i> Pilih Anak:</label>
+                <select id="child-selector" onchange="onChildChange()">
+                    <option value="">Memuat...</option>
+                </select>
+            </div>
+
+            <!-- TAB 1: RINGKASAN -->
+            <section class="tab-content active" id="tab-ringkasan">
+                <div class="stats-grid">
+                    <div class="stat-card green">
+                        <div class="stat-icon"><i class="fa-solid fa-check-circle"></i></div>
+                        <div class="stat-label">Kehadiran Bulan Ini</div>
+                        <div class="stat-value" id="stat-kehadiran">–</div>
+                        <div class="stat-note" id="stat-kehadiran-note">–</div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-icon"><i class="fa-solid fa-star"></i></div>
+                        <div class="stat-label">Rata-rata Raport</div>
+                        <div class="stat-value" id="stat-rata-raport">–</div>
+                        <div class="stat-note" id="stat-raport-note">–</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon"><i class="fa-solid fa-wallet"></i></div>
+                        <div class="stat-label">Iuran Bulan Ini</div>
+                        <div class="stat-value" id="stat-iuran">–</div>
+                        <div class="stat-note" id="stat-iuran-note">–</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fa-solid fa-calendar-days"></i> Jadwal Terdekat</h2>
+                    <p class="card-sub">3 jadwal latihan/pertandingan terdekat untuk anak Anda.</p>
+                    <div id="jadwal-terdekat-container">
+                        <p style="text-align:center; color:var(--text-light); font-size:13px; padding:20px;">Memuat...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: KEHADIRAN -->
+            <section class="tab-content" id="tab-kehadiran">
+                <div class="card">
+                    <h2><i class="fa-solid fa-clipboard-check"></i> Rekap Kehadiran</h2>
+                    <p class="card-sub">Riwayat absensi anak Anda di setiap sesi latihan/pertandingan.</p>
+                    <div class="stats-grid" style="margin-bottom:20px;">
+                        <div class="stat-card green">
+                            <div class="stat-icon"><i class="fa-solid fa-check"></i></div>
+                            <div class="stat-label">Hadir</div>
+                            <div class="stat-value" id="stat-hadir">–</div>
+                        </div>
+                        <div class="stat-card orange">
+                            <div class="stat-icon"><i class="fa-solid fa-bed"></i></div>
+                            <div class="stat-label">Sakit</div>
+                            <div class="stat-value" id="stat-sakit">–</div>
+                        </div>
+                        <div class="stat-card blue">
+                            <div class="stat-icon"><i class="fa-solid fa-envelope"></i></div>
+                            <div class="stat-label">Izin</div>
+                            <div class="stat-value" id="stat-izin">–</div>
+                        </div>
+                        <div class="stat-card red">
+                            <div class="stat-icon"><i class="fa-solid fa-xmark"></i></div>
+                            <div class="stat-label">Alpa</div>
+                            <div class="stat-value" id="stat-alpa">–</div>
+                        </div>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Jenis</th>
+                                    <th>Kel. Umur</th>
+                                    <th>Status</th>
+                                    <th>Catatan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-kehadiran">
+                                <tr class="empty-row"><td colspan="5">Memuat data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: RAPORT -->
+            <section class="tab-content" id="tab-raport">
+                <div class="card">
+                    <h2><i class="fa-solid fa-file-lines"></i> Raport Anak</h2>
+                    <p class="card-sub">Nilai perkembangan anak Anda per periode.</p>
+                    <div class="filter-bar">
+                        <label>Periode:</label>
+                        <select id="filter-raport" onchange="renderRaportList()">
+                            <option value="">Semua</option>
+                        </select>
+                    </div>
+                    <div id="raport-container">
+                        <p style="text-align:center; color:var(--text-light); font-size:13px; padding:20px;">Memuat...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: KEUANGAN -->
+            <section class="tab-content" id="tab-keuangan">
+                <div class="card">
+                    <h2><i class="fa-solid fa-wallet"></i> Keuangan & Iuran</h2>
+                    <p class="card-sub">Status iuran bulanan dan riwayat pembayaran anak Anda.</p>
+                    <div id="alert-keuangan" class="alert alert-warning"></div>
+                    <div id="iuran-status-container" style="margin-bottom:20px;"></div>
+                    <h3 style="font-size:15px; color:var(--text-dark); margin-bottom:12px;">
+                        <i class="fa-solid fa-clock-rotate-left" style="color:var(--primary-color);"></i> Riwayat Pembayaran
+                    </h3>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Bulan</th>
+                                    <th>Jumlah</th>
+                                    <th>Tanggal Bayar</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-keuangan">
+                                <tr class="empty-row"><td colspan="4">Memuat data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: PROFIL -->
+            <section class="tab-content" id="tab-profil">
+                <div class="card">
+                    <h2><i class="fa-solid fa-user"></i> Profil Anak & Orang Tua</h2>
+                    <p class="card-sub">Data diri dan dokumen yang sudah diunggah saat pendaftaran.</p>
+                    <div class="profile-grid">
+                        <div class="profile-section">
+                            <h3>Data Anak</h3>
+                            <div id="profil-anak"></div>
+                        </div>
+                        <div class="profile-section">
+                            <h3>Data Orang Tua</h3>
+                            <div id="profil-ortu"></div>
+                        </div>
+                    </div>
+                    <div style="margin-top:20px;">
+                        <h3 style="font-size:13px; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-light); font-weight:700; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border-color);">Dokumen Persyaratan</h3>
+                        <div id="profil-dokumen"></div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modal Raport Detail -->
+    <div class="modal-overlay" id="modal-raport-detail">
+        <div class="modal">
+            <h3><i class="fa-solid fa-file-lines"></i> Detail Raport</h3>
+            <div id="raport-detail-content"></div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModalRaportDetail()">Tutup</button>
+                <button class="btn-primary" onclick="exportRaportPDF()">
+                    <i class="fa-solid fa-file-pdf"></i> Cetak PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import {
+            getFirestore, collection, doc, getDoc, getDocs, query, where
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAehuT1RmzdPa4EuCrKIF9EQmnAYLfMR4M",
+            authDomain: "project-client-381ae.firebaseapp.com",
+            projectId: "project-client-381ae",
+            storageBucket: "project-client-381ae.firebasestorage.app",
+            messagingSenderId: "804908618382",
+            appId: "1:804908618382:web:d28880caae37692fea2fdf"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // ============ SESSION GUARD ============
+        const session = (() => {
+            try { return JSON.parse(localStorage.getItem('bankid_wali_murid') || 'null'); }
+            catch { return null; }
+        })();
+        if (!session || session.role !== 'wali_murid') {
+            alert('Anda harus login sebagai wali murid terlebih dahulu.');
+            window.location.href = 'index.html';
+        } else {
+            document.getElementById('nav-user-name').textContent = session.name || 'Wali Murid';
+        }
+
+        window.logout = function() {
+            if (confirm('Yakin ingin keluar?')) {
+                localStorage.removeItem('bankid_wali_murid');
+                window.location.href = 'index.html';
+            }
+        };
+
+        // ============ STATE ============
+        let children = [];
+        let currentChild = null;
+        let currentChildDocs = null;
+        let biayaSettings = {};
+        let attendanceData = [];
+        let raportsData = [];
+        let paymentsData = [];
+        let schedulesData = [];
+        let parentData = null;
+
+        // ============ HELPERS ============
+        function formatRupiah(n) {
+            if (n == null) return 'Rp 0';
+            return 'Rp ' + Number(n).toLocaleString('id-ID');
+        }
+        function formatDate(val) {
+            if (!val) return '-';
+            let d;
+            if (val.toDate) d = val.toDate();
+            else if (val instanceof Date) d = val;
+            else if (typeof val === 'string' && val.length === 10) d = new Date(val + 'T00:00:00');
+            else d = new Date(val);
+            if (isNaN(d)) return val;
+            return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+        function monthKeyToLabel(key) {
+            if (!key) return '-';
+            const [y, m] = key.split('-');
+            const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+            return `${bulan[parseInt(m) - 1]} ${y}`;
+        }
+        function currentMonthKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+        function escapeHtml(s) {
+            if (s == null) return '';
+            return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+        function getAgeGroupBadge(ag) {
+            return `badge-${(ag || 'u8').toLowerCase().replace('-', '')}`;
+        }
+        function parseAgeGroupKey(ag) {
+            return (ag || '').toLowerCase().replace('-', '');
+        }
+
+        window.switchTab = function(name) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            document.querySelector(`.tab-btn[data-tab="${name}"]`).classList.add('active');
+        };
+
+        // ============ INIT ============
+        async function init() {
+            try {
+                // Load parent data
+                if (session.email) {
+                    const pq = query(collection(db, "bankid_users"), where("email", "==", session.email));
+                    const ps = await getDocs(pq);
+                    if (!ps.empty) parentData = ps.docs[0].data();
+                }
+
+                // Load children
+                const cq = query(collection(db, "bankid_students"), where("parentEmail", "==", session.email));
+                const cs = await getDocs(cq);
+                children = cs.docs.map(d => ({ id: d.id, ...d.data() }));
+
+                if (!children.length) {
+                    document.getElementById('child-selector').innerHTML = '<option value="">Belum ada anak terdaftar</option>';
+                    showEmptyAll();
+                    return;
+                }
+
+                // Populate selector
+                const sel = document.getElementById('child-selector');
+                sel.innerHTML = children.map(c =>
+                    `<option value="${c.id}">${escapeHtml(c.name)} (${escapeHtml(c.ageGroup || '-')})</option>`
+                ).join('');
+
+                // Load biaya settings
+                const bSnap = await getDoc(doc(db, "bankid_settings", "biaya"));
+                biayaSettings = bSnap.exists() ? bSnap.data() : {};
+
+                // Load first child
+                await selectChild(children[0].id);
+            } catch (e) {
+                console.error(e);
+                alert('Gagal memuat data. Silakan refresh halaman.');
+            }
+        }
+
+        window.onChildChange = function() {
+            const id = document.getElementById('child-selector').value;
+            if (id) selectChild(id);
+        };
+
+        async function selectChild(childId) {
+            currentChild = children.find(c => c.id === childId);
+            currentChildDocs = currentChild?.documents || null;
+
+            await Promise.all([
+                loadAttendance(),
+                loadRaports(),
+                loadPayments(),
+                loadSchedules()
+            ]);
+
+            renderRingkasan();
+            renderKehadiran();
+            renderRaportList();
+            renderKeuangan();
+            renderProfil();
+        }
+
+        // ============ LOAD DATA ============
+        async function loadAttendance() {
+            attendanceData = [];
+            try {
+                // Absensi menyimpan records array. Firestore tidak bisa query nested.
+                // Ambil semua absensi untuk kelompok umur anak, lalu filter di client.
+                const q = query(collection(db, "bankid_attendance"), where("kelompokUmur", "==", currentChild.ageGroup));
+                const snap = await getDocs(q);
+                attendanceData = snap.docs.map(d => {
+                    const data = d.data();
+                    const rec = (data.records || []).find(r => r.studentId === currentChild.id);
+                    return {
+                        id: d.id,
+                        jadwalTanggal: data.jadwalTanggal,
+                        jadwalJenis: data.jadwalJenis,
+                        kelompokUmur: data.kelompokUmur,
+                        catatan: data.catatan || '',
+                        status: rec?.status || null
+                    };
+                }).filter(a => a.status).sort((a, b) => (b.jadwalTanggal || '').localeCompare(a.jadwalTanggal || ''));
+            } catch (e) { console.error('loadAttendance:', e); }
+        }
+
+        async function loadRaports() {
+            raportsData = [];
+            try {
+                const q = query(collection(db, "bankid_raports"), where("studentId", "==", currentChild.id));
+                const snap = await getDocs(q);
+                raportsData = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.periode || '').localeCompare(a.periode || ''));
+            } catch (e) { console.error('loadRaports:', e); }
+        }
+
+        async function loadPayments() {
+            paymentsData = [];
+            try {
+                const q = query(collection(db, "bankid_payments"), where("studentId", "==", currentChild.id));
+                const snap = await getDocs(q);
+                paymentsData = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.monthKey || '').localeCompare(a.monthKey || ''));
+            } catch (e) { console.error('loadPayments:', e); }
+        }
+
+        async function loadSchedules() {
+            schedulesData = [];
+            try {
+                const today = new Date().toISOString().slice(0, 10);
+                const q = query(collection(db, "bankid_schedules"), where("kelompokUmur", "==", currentChild.ageGroup));
+                const snap = await getDocs(q);
+                schedulesData = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .filter(s => s.tanggal >= today)
+                    .sort((a, b) => (a.tanggal || '').localeCompare(b.tanggal || ''));
+            } catch (e) { console.error('loadSchedules:', e); }
+        }
+
+        // ============ TAB 1: RINGKASAN ============
+        function renderRingkasan() {
+            // Kehadiran bulan ini
+            const mk = currentMonthKey();
+            const thisMonthAtt = attendanceData.filter(a => (a.jadwalTanggal || '').startsWith(mk));
+            const hadir = thisMonthAtt.filter(a => a.status === 'hadir').length;
+            document.getElementById('stat-kehadiran').textContent = `${hadir}/${thisMonthAtt.length}`;
+            document.getElementById('stat-kehadiran-note').textContent = thisMonthAtt.length ? `${hadir} dari ${thisMonthAtt.length} sesi` : 'Belum ada sesi';
+
+            // Rata-rata raport terakhir
+            if (raportsData.length) {
+                const last = raportsData[0];
+                const s = last.scores || {};
+                const vals = [s.dribbling, s.passing, s.shooting, s.ballControl, s.attitude].filter(v => v > 0);
+                const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : '-';
+                document.getElementById('stat-rata-raport').textContent = avg;
+                document.getElementById('stat-raport-note').textContent = monthKeyToLabel(last.periode);
+            } else {
+                document.getElementById('stat-rata-raport').textContent = '–';
+                document.getElementById('stat-raport-note').textContent = 'Belum ada raport';
+            }
+
+            // Iuran bulan ini
+            const key = parseAgeGroupKey(currentChild.ageGroup);
+            const biaya = Number(biayaSettings[key] || 0);
+            const thisMonthPay = paymentsData.find(p => p.monthKey === mk);
+            document.getElementById('stat-iuran').textContent = formatRupiah(biaya);
+            document.getElementById('stat-iuran-note').textContent = thisMonthPay ? '✓ Sudah dibayar' : '⚠ Belum dibayar';
+
+            // Jadwal terdekat
+            const container = document.getElementById('jadwal-terdekat-container');
+            const nearest = schedulesData.slice(0, 3);
+            if (!nearest.length) {
+                container.innerHTML = '<p style="text-align:center; color:var(--text-light); font-size:13px; padding:20px;">Belum ada jadwal mendatang.</p>';
+            } else {
+                container.innerHTML = nearest.map(j => {
+                    const dt = new Date((j.tanggal || '') + 'T00:00:00');
+                    const day = isNaN(dt) ? '?' : dt.getDate();
+                    const monthName = isNaN(dt) ? '???' : dt.toLocaleDateString('id-ID', { month: 'short' });
+                    return `
+                        <div class="jadwal-mini">
+                            <div class="date-box">
+                                <div class="day">${day}</div>
+                                <div class="month">${monthName}</div>
+                            </div>
+                            <div class="info">
+                                <h4>
+                                    <span class="badge badge-${j.jenis || 'latihan'}">${(j.jenis || 'latihan').toUpperCase()}</span>
+                                    ${escapeHtml(j.kelompokUmur || '')}
+                                </h4>
+                                <div class="meta">
+                                    <span><i class="fa-solid fa-clock"></i> ${escapeHtml(j.jamMulai || '-')}–${escapeHtml(j.jamSelesai || '-')}</span>
+                                    <span><i class="fa-solid fa-location-dot"></i> ${escapeHtml(j.lokasi || '-')}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // ============ TAB 2: KEHADIRAN ============
+        function renderKehadiran() {
+            const counts = { hadir: 0, sakit: 0, izin: 0, alpa: 0 };
+            attendanceData.forEach(a => { if (counts[a.status] !== undefined) counts[a.status]++; });
+            document.getElementById('stat-hadir').textContent = counts.hadir;
+            document.getElementById('stat-sakit').textContent = counts.sakit;
+            document.getElementById('stat-izin').textContent = counts.izin;
+            document.getElementById('stat-alpa').textContent = counts.alpa;
+
+            const tbody = document.getElementById('tbody-kehadiran');
+            if (!attendanceData.length) {
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Belum ada data kehadiran.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = attendanceData.map(a => `
+                <tr>
+                    <td>${formatDate(a.jadwalTanggal)}</td>
+                    <td><span class="badge badge-${a.jadwalJenis || 'latihan'}">${(a.jadwalJenis || 'LATIHAN').toUpperCase()}</span></td>
+                    <td><span class="badge ${getAgeGroupBadge(a.kelompokUmur)}">${escapeHtml(a.kelompokUmur || '-')}</span></td>
+                    <td><span class="badge badge-${a.status}">${(a.status || '').toUpperCase()}</span></td>
+                    <td style="font-size:12px; color:var(--text-light);">${escapeHtml(a.catatan || '-')}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ============ TAB 3: RAPORT ============
+        function renderRaportList() {
+            // Populate filter
+            const sel = document.getElementById('filter-raport');
+            const currentVal = sel.value;
+            const periods = [...new Set(raportsData.map(r => r.periode).filter(Boolean))].sort().reverse();
+            sel.innerHTML = '<option value="">Semua</option>' + periods.map(p =>
+                `<option value="${p}">${monthKeyToLabel(p)}</option>`
+            ).join('');
+            if (currentVal && periods.includes(currentVal)) sel.value = currentVal;
+
+            const filter = sel.value;
+            const rows = filter ? raportsData.filter(r => r.periode === filter) : raportsData;
+
+            const container = document.getElementById('raport-container');
+            if (!rows.length) {
+                container.innerHTML = '<p style="text-align:center; color:var(--text-light); font-size:13px; padding:20px;">Belum ada raport.</p>';
+                return;
+            }
+
+            container.innerHTML = rows.map(r => {
+                const s = r.scores || {};
+                const vals = [s.dribbling, s.passing, s.shooting, s.ballControl, s.attitude].filter(v => v > 0);
+                const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : '-';
+                return `
+                    <div class="jadwal-mini" style="border-left-color:var(--success);">
+                        <div class="info" style="min-width:0;">
+                            <h4>${monthKeyToLabel(r.periode)} <span class="badge badge-latihan">Rata-rata: ${avg}</span></h4>
+                            <div class="meta" style="margin-top:6px;">
+                                <span><i class="fa-solid fa-user-tie"></i> ${escapeHtml(r.pelatihName || '-')}</span>
+                                <span><i class="fa-solid fa-calendar"></i> ${formatDate(r.createdAt)}</span>
+                            </div>
+                        </div>
+                        <button class="btn-action btn-outline" onclick="showRaportDetail('${r.id}')">
+                            <i class="fa-solid fa-eye"></i> Lihat
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        let currentRaportDetail = null;
+        window.showRaportDetail = function(id) {
+            const r = raportsData.find(x => x.id === id);
+            if (!r) return;
+            currentRaportDetail = r;
+            const s = r.scores || {};
+            const items = [
+                ['Dribbling', s.dribbling],
+                ['Passing', s.passing],
+                ['Shooting', s.shooting],
+                ['Ball Control', s.ballControl],
+                ['Attitude', s.attitude]
+            ];
+            const vals = items.map(x => Number(x[1])).filter(v => v > 0);
+            const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : '-';
+
+            document.getElementById('raport-detail-content').innerHTML = `
+                <div style="margin-bottom:14px; font-size:13px;">
+                    <div style="margin-bottom:4px;"><b>Nama:</b> ${escapeHtml(r.studentName || currentChild.name)}</div>
+                    <div style="margin-bottom:4px;"><b>Periode:</b> ${monthKeyToLabel(r.periode)}</div>
+                    <div style="margin-bottom:4px;"><b>Pelatih:</b> ${escapeHtml(r.pelatihName || '-')}</div>
+                </div>
+                <div class="score-grid">
+                    ${items.map(([label, val]) => `
+                        <div class="score-item">
+                            <span class="score-label">${label}</span>
+                            <div class="score-value">${val ?? '-'}</div>
+                        </div>
+                    `).join('')}
+                    <div class="score-item" style="border:2px solid var(--success);">
+                        <span class="score-label">Rata-rata</span>
+                        <div class="score-value" style="color:var(--success);">${avg}</div>
+                    </div>
+                </div>
+                ${r.catatan ? `<div style="margin-top:14px; padding:12px; background:#fafafa; border-radius:8px; font-size:13px; border-left:3px solid var(--primary-color);"><b>Catatan Pelatih:</b><br>${escapeHtml(r.catatan)}</div>` : ''}
+            `;
+            document.getElementById('modal-raport-detail').classList.add('show');
+        };
+        window.closeModalRaportDetail = function() {
+            document.getElementById('modal-raport-detail').classList.remove('show');
+            currentRaportDetail = null;
+        };
+
+        window.exportRaportPDF = function() {
+            if (!currentRaportDetail || !currentChild) return;
+            const r = currentRaportDetail;
+            const s = r.scores || {};
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            doc.setFontSize(16);
+            doc.setTextColor(211, 47, 47);
+            doc.text('Raport Perkembangan Siswa', 14, 18);
+            doc.setFontSize(10);
+            doc.setTextColor(80, 80, 80);
+            doc.text('Bandar Kids Soccer School', 14, 25);
+
+            doc.setFontSize(11);
+            doc.setTextColor(0, 0, 0);
+            doc.text(`Nama Siswa: ${r.studentName || currentChild.name}`, 14, 36);
+            doc.text(`Kelompok Umur: ${r.ageGroup || currentChild.ageGroup}`, 14, 42);
+            doc.text(`Periode: ${monthKeyToLabel(r.periode)}`, 14, 48);
+            doc.text(`Pelatih: ${r.pelatihName || '-'}`, 14, 54);
+
+            const items = [
+                ['Dribbling', s.dribbling ?? '-'],
+                ['Passing', s.passing ?? '-'],
+                ['Shooting', s.shooting ?? '-'],
+                ['Ball Control', s.ballControl ?? '-'],
+                ['Attitude', s.attitude ?? '-']
+            ];
+            const vals = items.map(x => Number(x[1])).filter(v => v > 0);
+            const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : '-';
+            items.push(['Rata-rata', avg]);
+
+            doc.autoTable({
+                startY: 62,
+                head: [['Aspek Penilaian', 'Nilai']],
+                body: items,
+                theme: 'striped',
+                headStyles: { fillColor: [211, 47, 47], fontSize: 11 },
+                bodyStyles: { fontSize: 11 },
+                columnStyles: { 1: { halign: 'center', fontStyle: 'bold' } }
+            });
+
+            if (r.catatan) {
+                const y = doc.lastAutoTable.finalY + 12;
+                doc.setFontSize(11);
+                doc.setTextColor(0, 0, 0);
+                doc.text('Catatan Pelatih:', 14, y);
+                doc.setFontSize(10);
+                doc.setTextColor(80, 80, 80);
+                const lines = doc.splitTextToSize(r.catatan, 180);
+                doc.text(lines, 14, y + 6);
+            }
+
+            const date = new Date().toLocaleDateString('id-ID');
+            doc.setFontSize(9);
+            doc.setTextColor(120, 120, 120);
+            doc.text(`Dicetak: ${date}`, 14, doc.internal.pageSize.height - 10);
+
+            doc.save(`Raport_${(r.studentName || 'siswa').replace(/\s+/g, '_')}_${r.periode}.pdf`);
+        };
+
+        // ============ TAB 4: KEUANGAN ============
+        function renderKeuangan() {
+            const key = parseAgeGroupKey(currentChild.ageGroup);
+            const biaya = Number(biayaSettings[key] || 0);
+            const mk = currentMonthKey();
+            const paid = paymentsData.find(p => p.monthKey === mk);
+
+            const statusContainer = document.getElementById('iuran-status-container');
+            statusContainer.innerHTML = `
+                <div class="stat-card ${paid ? 'green' : 'red'}" style="max-width:400px;">
+                    <div class="stat-icon"><i class="fa-solid fa-${paid ? 'check-circle' : 'exclamation-circle'}"></i></div>
+                    <div class="stat-label">Iuran ${monthKeyToLabel(mk)}</div>
+                    <div class="stat-value">${formatRupiah(biaya)}</div>
+                    <div class="stat-note">${paid ? '✓ Sudah dibayar pada ' + formatDate(paid.paidAt) : '⚠ Belum dibayar — hubungi admin'}</div>
+                </div>
+            `;
+
+            const alertEl = document.getElementById('alert-keuangan');
+            if (!paid && biaya > 0) {
+                alertEl.className = 'alert alert-warning';
+                alertEl.textContent = `⚠ Iuran ${monthKeyToLabel(mk)} belum dibayar. Silakan hubungi admin untuk konfirmasi pembayaran.`;
+                alertEl.style.display = 'block';
+            } else if (biaya === 0) {
+                alertEl.className = 'alert alert-info';
+                alertEl.textContent = 'ℹ Nominal iuran untuk kelompok umur anak Anda belum diatur oleh admin.';
+                alertEl.style.display = 'block';
+            } else {
+                alertEl.style.display = 'none';
+            }
+
+            const tbody = document.getElementById('tbody-keuangan');
+            if (!paymentsData.length) {
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Belum ada riwayat pembayaran.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = paymentsData.map(p => `
+                <tr>
+                    <td>${monthKeyToLabel(p.monthKey)}</td>
+                    <td><b>${formatRupiah(p.amount)}</b></td>
+                    <td>${formatDate(p.paidAt)}</td>
+                    <td><span class="badge badge-lunas">LUNAS</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // ============ TAB 5: PROFIL ============
+        function renderProfil() {
+            document.getElementById('profil-anak').innerHTML = `
+                <div class="info-row"><span class="info-label">Nama Lengkap</span><span class="info-value"><b>${escapeHtml(currentChild.name || '-')}</b></span></div>
+                <div class="info-row"><span class="info-label">Tanggal Lahir</span><span class="info-value">${formatDate(currentChild.dob)}</span></div>
+                <div class="info-row"><span class="info-label">Kelompok Umur</span><span class="info-value"><span class="badge ${getAgeGroupBadge(currentChild.ageGroup)}">${escapeHtml(currentChild.ageGroup || '-')}</span></span></div>
+                <div class="info-row"><span class="info-label">Alamat</span><span class="info-value">${escapeHtml(currentChild.address || '-')}</span></div>
+                <div class="info-row"><span class="info-label">Status</span><span class="info-value"><span class="badge badge-lunas">${(currentChild.status || 'pending').toUpperCase()}</span></span></div>
+            `;
+            document.getElementById('profil-ortu').innerHTML = `
+                <div class="info-row"><span class="info-label">Nama</span><span class="info-value"><b>${escapeHtml(parentData?.name || session.name || '-')}</b></span></div>
+                <div class="info-row"><span class="info-label">Email</span><span class="info-value">${escapeHtml(parentData?.email || session.email || '-')}</span></div>
+                <div class="info-row"><span class="info-label">No. WhatsApp</span><span class="info-value">${escapeHtml(parentData?.phone || '-')}</span></div>
+            `;
+
+            const docs = currentChildDocs || {};
+            const renderDoc = (label, file) => {
+                if (!file || file === 'Belum diupload' || file === 'Tidak ada') {
+                    return `<div class="doc-item">
+                        <div class="doc-label">${label}</div>
+                        <div class="doc-file" style="color:#999; font-style:italic;">${escapeHtml(file || 'Belum diupload')}</div>
+                    </div>`;
+                }
+                if (String(file).startsWith('http')) {
+                    return `<div class="doc-item">
+                        <div class="doc-label">${label}</div>
+                        <div class="doc-file"><a href="${escapeHtml(file)}" target="_blank" style="color:var(--primary-color);">Buka ↗</a></div>
+                    </div>`;
+                }
+                return `<div class="doc-item">
+                    <div class="doc-label">${label}</div>
+                    <div class="doc-file">${escapeHtml(file)}</div>
+                </div>`;
+            };
+
+            document.getElementById('profil-dokumen').innerHTML = `
+                <div class="doc-list">
+                    ${renderDoc('Kartu Keluarga', docs.kk)}
+                    ${renderDoc('Akta Kelahiran', docs.akta)}
+                    ${renderDoc('Ijazah', docs.ijazah)}
+                    ${renderDoc('Foto Anak', docs.foto)}
+                </div>
+            `;
+        }
+
+        // ============ EMPTY ============
+        function showEmptyAll() {
+            const emptyMsg = '<p style="text-align:center; color:var(--text-light); font-size:13px; padding:20px;">Belum ada data anak terdaftar.</p>';
+            ['jadwal-terdekat-container', 'raport-container'].forEach(id => {
+                document.getElementById(id).innerHTML = emptyMsg;
+            });
+            ['tbody-kehadiran', 'tbody-keuangan'].forEach(id => {
+                document.getElementById(id).innerHTML = `<tr class="empty-row"><td colspan="5">Belum ada data.</td></tr>`;
+            });
+            ['stat-kehadiran','stat-rata-raport','stat-iuran','stat-hadir','stat-sakit','stat-izin','stat-alpa'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = '–';
+            });
+            document.getElementById('iuran-status-container').innerHTML = emptyMsg;
+        }
+
+        // Modal close on background
+        document.getElementById('modal-raport-detail').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-raport-detail') window.closeModalRaportDetail();
+        });
+
+        // ============ START ============
+        init();
+    </script>
+</body>
+</html>
