@@ -113,7 +113,7 @@
             padding: 12px;
             border: 1px solid var(--border-color);
             border-radius: 8px;
-            font-size: 14px;
+            font-size: 16px; /* Ubah ke 16px agar HP tidak auto-zoom */
             outline: none;
             transition: border 0.3s;
         }
@@ -199,12 +199,37 @@
         }
 
         @media (max-width: 768px) {
+            /* Navbar Mobile */
+            nav {
+                padding: 15px 20px;
+                justify-content: center; /* Logo di tengah di HP */
+            }
+            .logo {
+                font-size: 18px; /* Ukuran teks logo mengecil di HP */
+            }
+            .logo img {
+                height: 35px; /* Logo sedikit mengecil di HP */
+            }
+
+            /* Container Form Mobile */
+            .container {
+                padding: 25px 20px;
+                margin: 0 15px; /* Memberi jarak kiri kanan di layar HP */
+                border-radius: 12px;
+            }
+
+            /* Menumpuk Grid jadi 1 Kolom */
             .form-grid, .upload-grid {
                 grid-template-columns: 1fr;
                 gap: 15px;
             }
-            .container {
-                padding: 20px;
+
+            h2 {
+                font-size: 22px;
+            }
+            p.subtitle {
+                font-size: 13px;
+                margin-bottom: 20px;
             }
         }
     </style>
