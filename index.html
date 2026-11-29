@@ -447,6 +447,7 @@
     </footer>
 
     <!-- FIREBASE SDK (Modular v10) -->
+    <!-- FIREBASE SDK (Modular v10) -->
     <script type="module">
         // 1. Import Firebase
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -467,7 +468,6 @@
         const db = getFirestore(app);
 
         // 3. Logika UI (Switch Tab)
-        // Logika UI (Switch Tab Manajemen / Wali Murid)
         window.switchTab = function(type) {
             const formMgmt = document.getElementById('form-login-manajemen');
             const formWm = document.getElementById('form-login-walimurid');
@@ -489,13 +489,6 @@
                 tabWm.classList.add('active');
             }
         }
-localStorage.setItem('bankid_wali_murid', JSON.stringify({
-    name: userData.name,
-    email: userData.email,
-    role: 'wali_murid',
-    loginAt: Date.now()
-}));
-        // Logika UI (Buka Form Daftar)
 
         // Helper: Tampilkan Alert
         function showAlert(message, type) {
@@ -506,8 +499,7 @@ localStorage.setItem('bankid_wali_murid', JSON.stringify({
             setTimeout(() => { alertBox.style.display = 'none'; }, 5000);
         }
 
-        // 5. Logika Form LOGIN (Cek ke Firestore)
-            // Logika Form LOGIN MANAJEMEN (Admin & Pelatih)
+        // 4. Logika Form LOGIN MANAJEMEN (Admin & Pelatih)
         document.getElementById('form-login-manajemen').addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = document.getElementById('btn-login-mgmt');
@@ -541,27 +533,22 @@ localStorage.setItem('bankid_wali_murid', JSON.stringify({
                     return;
                 }
 
- // ✅ SIMPAN SESSION KE LOCALSTORAGE (tambahan baru)
-localStorage.setItem('bankid_admin', JSON.stringify({
-    name: userData.name,
-    email: userData.email,
-    role: userData.role,
-    loginAt: Date.now()
-}));
-localStorage.setItem('bankid_admin', JSON.stringify({
-    name: userData.name,
-    email: userData.email,
-    role: userData.role,
-    loginAt: Date.now()
-}));
-showAlert(`Selamat datang, ${userData.name}!`, 'success');
-setTimeout(() => {
-    if (userData.role === 'admin') {
-        window.location.href = 'manajemen.html';
-    } else {
-        window.location.href = 'pelatih.html';
-    }
-}, 1500);
+                // ✅ SIMPAN SESSION KE LOCALSTORAGE
+                localStorage.setItem('bankid_admin', JSON.stringify({
+                    name: userData.name,
+                    email: userData.email,
+                    role: userData.role,
+                    loginAt: Date.now()
+                }));
+
+                showAlert(`Selamat datang, ${userData.name}!`, 'success');
+                setTimeout(() => {
+                    if (userData.role === 'admin') {
+                        window.location.href = 'manajemen.html';
+                    } else {
+                        window.location.href = 'pelatih.html';
+                    }
+                }, 1500);
 
             } catch (error) {
                 console.error("Error login: ", error);
@@ -571,7 +558,7 @@ setTimeout(() => {
             }
         });
 
-        // Logika Form LOGIN WALI MURID
+        // 5. Logika Form LOGIN WALI MURID
         document.getElementById('form-login-walimurid').addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = document.getElementById('btn-login-wm');
@@ -604,13 +591,17 @@ setTimeout(() => {
                     btn.textContent = 'Masuk sebagai Wali Murid';
                     return;
                 }
-        localStorage.setItem('bankid_wali_murid', JSON.stringify({
-            name: userData.name,
-            email: userData.email,
-            role: userData.role,
-            loginAt: Date.now()
-        }));
+
+                // ✅ SIMPAN SESSION WALI MURID KE LOCALSTORAGE (DI DALAM TRY, SETELAH VALIDASI)
+                localStorage.setItem('bankid_wali_murid', JSON.stringify({
+                    name: userData.name,
+                    email: userData.email,
+                    role: userData.role,
+                    loginAt: Date.now()
+                }));
+
                 showAlert(`Selamat datang, ${userData.name}!`, 'success');
+                
                 setTimeout(() => {
                     window.location.href = 'wali-murid.html';
                 }, 1500);
