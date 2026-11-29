@@ -398,27 +398,15 @@
             </section>
 
             <!-- TAB: PENGATURAN WEB -->
-            <section class="tab-content" id="tab-web">
+  <section class="tab-content" id="tab-web">
                 <div class="card">
-                    <h2><i class="fa-solid fa-globe"></i> Pengaturan Web (Landing Page)</h2>
-                    <p class="card-sub">Ubah teks yang tampil di halaman beranda (index.html).</p>
+                    <h2><i class="fa-solid fa-globe"></i> Pengaturan Web</h2>
+                    <p class="card-sub">Ubah teks "Tentang Kami" yang tampil di halaman beranda.</p>
                     <div id="alert-web" class="alert"></div>
 
                     <div class="form-group">
-                        <label>Judul Hero (H1)</label>
-                        <input type="text" id="web-hero-title" placeholder="Cetak Generasi Pesepakbola Hebat Bersama Kami">
-                    </div>
-                    <div class="form-group">
-                        <label>Deskripsi Hero</label>
-                        <textarea id="web-hero-subtitle" rows="3" placeholder="Pendidikan sepak bola usia dini yang menyenangkan..."></textarea>
-                    </div>
-                    <div class="form-group">
                         <label>Teks Tentang Kami</label>
-                        <textarea id="web-about" rows="4" placeholder="Sejarah singkat SSB, visi misi, dll..."></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label>Info Jadwal Umum (Tampil di Beranda)</label>
-                        <textarea id="web-jadwal" rows="3" placeholder="Senin & Rabu, 15.30 - 17.00 WIB - Lapangan X"></textarea>
+                        <textarea id="web-about" rows="6" placeholder="Tulis sejarah singkat, visi misi, dll di sini..."></textarea>
                     </div>
                     <button class="btn-primary" onclick="saveWeb()">
                         <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan Web
@@ -756,10 +744,7 @@ window.openModalAkun = function(editData = null) {
                 const snap = await getDoc(doc(db, "bankid_settings", "web"));
                 if (snap.exists()) {
                     const d = snap.data();
-                    document.getElementById('web-hero-title').value = d.heroTitle || '';
-                    document.getElementById('web-hero-subtitle').value = d.heroSubtitle || '';
                     document.getElementById('web-about').value = d.aboutText || '';
-                    document.getElementById('web-jadwal').value = d.jadwalUmum || '';
                 }
             } catch (e) { console.error("Gagal load web:", e); }
         }
@@ -767,10 +752,7 @@ window.openModalAkun = function(editData = null) {
         window.saveWeb = async function() {
             try {
                 await setDoc(doc(db, "bankid_settings", "web"), {
-                    heroTitle: document.getElementById('web-hero-title').value.trim(),
-                    heroSubtitle: document.getElementById('web-hero-subtitle').value.trim(),
                     aboutText: document.getElementById('web-about').value.trim(),
-                    jadwalUmum: document.getElementById('web-jadwal').value.trim(),
                     updatedAt: new Date()
                 }, { merge: true });
                 showAlert('alert-web', '✅ Pengaturan web berhasil disimpan!', 'success');
