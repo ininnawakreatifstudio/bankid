@@ -248,6 +248,9 @@
         }
 
         @media (max-width: 900px) {
+            body {
+                padding-bottom: 70px; /* Memberi ruang di bawah agar tidak tertutup menu */
+            }
             .hero {
                 flex-direction: column;
                 padding: 40px 5%;
@@ -263,8 +266,31 @@
             .auth-container {
                 width: 100%;
             }
+            
+            /* Mengubah menu menjadi Bottom Navigation di HP */
             .nav-links {
-                display: none; /* Sederhanakan navigasi di mobile */
+                display: flex;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                background-color: var(--white);
+                justify-content: space-around;
+                padding: 15px 0;
+                box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+                z-index: 1000;
+                gap: 0; /* Menghapus jarak 30px bawaan desktop */
+            }
+
+            .nav-links a {
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--text-dark);
+                padding: 5px 10px;
+            }
+
+            .nav-links a:hover {
+                color: var(--primary-color);
             }
         }
     </style>
@@ -274,15 +300,16 @@
     <!-- Navbar -->
     <nav>
         <div class="logo">
-                    <div class="logo">
             <img src="logobankid.png" alt="Logo Bandar Kids">
             Bandar Kids Soccer School
         </div>
+        
         <div class="nav-links">
             <a href="#">Beranda</a>
             <a href="#">Tentang Kami</a>
             <a href="#">Jadwal</a>
         </div>
+        
         <a href="#auth-section" class="btn-login-nav">Masuk / Daftar</a>
     </nav>
 
