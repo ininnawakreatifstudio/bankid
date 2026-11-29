@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengaturan Sistem - Bandar Kids Soccer School</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #d32f2f;
+            --primary-hover: #b71c1c;
+            --bg-color: #f4f7f6;
+            --text-dark: #333;
+            --text-light: #666;
+            --white: #ffffff;
+            --border-color: #e0e0e0;
+            --danger: #c62828;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body { background: var(--bg-color); color: var(--text-dark); line-height: 1.6; }
+
+        /* --- NAVBAR --- */
+        nav {
+            background: var(--white);
+            padding: 12px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 42px; }
+        .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+        .brand-name { font-size: 20px; font-weight: 700; color: var(--primary-color); letter-spacing: 0.5px; }
+        .brand-sub { font-size: 9px; font-weight: 600; color: var(--primary-color); }
+        .brand-loc { font-size: 7px; color: var(--text-dark); }
+
+        .btn-back {
+            background: var(--white);
+            color: var(--primary-color);
+            border: 1.5px solid var(--primary-color);
+            padding: 9px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+        }
+        .btn-back:hover { background: var(--primary-color); color: var(--white); }
+
+        /* --- LAYOUT --- */
+        .layout {
+            display: flex;
+            gap: 20px;
+            padding: 25px 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+            align-items: flex-start;
+        }
+
+        .sidebar {
+            width: 240px;
+            flex-shrink: 0;
+            background: var(--white);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            position: sticky;
+            top: 90px;
+        }
+        .sidebar-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-light);
+            letter-spacing: 1px;
+            font-weight: 700;
+            padding: 8px 10px;
+            margin-bottom: 5px;
+        }
+        .tab-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 11px 14px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            margin-bottom: 4px;
+            font-family: inherit;
+        }
+        .tab-btn i { width: 18px; color: var(--text-light); }
+        .tab-btn:hover { background: #fdf0f0; color: var(--primary-color); }
+        .tab-btn:hover i { color: var(--primary-color); }
+        .tab-btn.active { background: var(--primary-color); color: var(--white); }
+        .tab-btn.active i { color: var(--white); }
+
+        .content { flex: 1; min-width: 0; }
+
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+        }
+        .card h2 { font-size: 20px; color: var(--primary-color); margin-bottom: 5px; display: flex; align-items: center; gap: 10px; }
+        .card .card-sub { color: var(--text-light); font-size: 13px; margin-bottom: 22px; }
+
+        .tab-content { display: none; animation: fadeIn 0.25s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- FORM --- */
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.3s;
+            font-family: inherit;
+            background: #fff;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--primary-color);
+        }
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        /* --- BUTTONS --- */
+        .btn-primary {
+            background: var(--primary-color);
+            color: var(--white);
+            border: none;
+            padding: 11px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-family: inherit;
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-secondary {
+            background: #f0f0f0; color: var(--text-dark); border: none;
+            padding: 9px 18px; border-radius: 8px; font-weight: 600;
+            font-size: 13px; cursor: pointer; transition: background 0.3s; font-family: inherit;
+        }
+        .btn-secondary:hover { background: #e0e0e0; }
+        .btn-danger {
+            background: #ffebee; color: var(--danger); border: 1px solid #ffcdd2;
+            padding: 6px 12px; border-radius: 6px; font-size: 12px;
+            font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit;
+        }
+        .btn-danger:hover { background: var(--danger); color: #fff; }
+        .btn-icon-action {
+            padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
+            cursor: pointer; border: 1px solid var(--border-color);
+            background: var(--white); color: var(--text-dark);
+            transition: all 0.2s; margin-right: 4px; font-family: inherit;
+        }
+        .btn-icon-action:hover { border-color: var(--primary-color); color: var(--primary-color); }
+
+        /* --- ALERTS --- */
+        .alert {
+            padding: 12px 15px; border-radius: 8px; margin-bottom: 15px;
+            font-size: 13px; display: none;
+        }
+        .alert-error { background: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; border: 1px solid #c8e6c9; }
+
+        /* --- TABLE --- */
+        .table-wrapper { overflow-x: auto; border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 500px; }
+        table th {
+            background: #fafafa; padding: 12px 14px; text-align: left;
+            font-weight: 700; font-size: 11px; color: var(--text-light);
+            text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        table td { padding: 12px 14px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        table tr:hover { background: #fafafa; }
+        .badge {
+            display: inline-block; padding: 3px 10px; border-radius: 20px;
+            font-size: 11px; font-weight: 700;
+        }
+        .badge-admin { background: #ffebee; color: var(--primary-color); }
+        .badge-pelatih { background: #e3f2fd; color: #1565c0; }
+        .badge-wali_murid { background: #e8f5e9; color: #2e7d32; }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.55); z-index: 1000;
+            justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: var(--white); border-radius: 12px; padding: 25px;
+            max-width: 460px; width: 100%; max-height: 90vh; overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: popIn 0.25s ease;
+        }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .modal h3 { color: var(--primary-color); margin-bottom: 18px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 900px) {
+            .layout { flex-direction: column; padding: 15px; gap: 15px; }
+            .sidebar {
+                width: 100%; position: static;
+                display: flex; overflow-x: auto;
+                padding: 10px; gap: 6px;
+                scrollbar-width: none; border-radius: 10px;
+            }
+            .sidebar::-webkit-scrollbar { display: none; }
+            .sidebar-title { display: none; }
+            .tab-btn {
+                flex-shrink: 0; margin-bottom: 0;
+                width: auto; padding: 9px 14px;
+                font-size: 13px; white-space: nowrap;
+            }
+            .form-grid-2 { grid-template-columns: 1fr; }
+            .card { padding: 18px; }
+            .card h2 { font-size: 17px; }
+            .brand-name { font-size: 16px; }
+            .brand-sub { font-size: 8px; }
+            .brand-loc { font-size: 6px; }
+            .logo img { height: 34px; }
+            .btn-back { padding: 7px 12px; font-size: 12px; }
+            .btn-back span { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+        <div class="logo">
+            <img src="logobankid.png" alt="Logo Bandar Kids">
+            <div class="logo-text">
+                <span class="brand-name">BANKID</span>
+                <span class="brand-sub">BANDAR KIDS SOCCER SCHOOL</span>
+                <span class="brand-loc">Kediri, Jawa Timur</span>
+            </div>
+        </div>
+        <a href="manajemen.html" class="btn-back">
+            <i class="fa-solid fa-arrow-left"></i> <span>Kembali ke Manajemen</span>
+        </a>
+    </nav>
+
+    <!-- LAYOUT -->
+    <div class="layout">
+
+        <!-- SIDEBAR TAB -->
+        <aside class="sidebar">
+            <div class="sidebar-title">Pengaturan Sistem</div>
+            <button class="tab-btn active" data-tab="profil" onclick="switchTab('profil')">
+                <i class="fa-solid fa-shield-halved"></i> <span>Profil SSB</span>
+            </button>
+            <button class="tab-btn" data-tab="biaya" onclick="switchTab('biaya')">
+                <i class="fa-solid fa-money-bill-wave"></i> <span>Biaya Iuran</span>
+            </button>
+            <button class="tab-btn" data-tab="akun" onclick="switchTab('akun')">
+                <i class="fa-solid fa-users-gear"></i> <span>Manajemen Akun</span>
+            </button>
+            <button class="tab-btn" data-tab="web" onclick="switchTab('web')">
+                <i class="fa-solid fa-globe"></i> <span>Pengaturan Web</span>
+            </button>
+        </aside>
+
+        <!-- KONTEN -->
+        <main class="content">
+
+            <!-- TAB: PROFIL SSB -->
+            <section class="tab-content active" id="tab-profil">
+                <div class="card">
+                    <h2><i class="fa-solid fa-shield-halved"></i> Profil SSB</h2>
+                    <p class="card-sub">Informasi dasar tentang SSB yang akan tampil di halaman publik.</p>
+                    <div id="alert-profil" class="alert"></div>
+
+                    <div class="form-group">
+                        <label>Nama SSB</label>
+                        <input type="text" id="profil-nama" placeholder="Contoh: Bandar Kids Soccer School">
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="profil-email" placeholder="email@ssb.com">
+                        </div>
+                        <div class="form-group">
+                            <label>No. Telepon</label>
+                            <input type="tel" id="profil-telepon" placeholder="08xxxxxxxxxx">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Alamat</label>
+                        <textarea id="profil-alamat" rows="2" placeholder="Alamat lengkap"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>URL Logo (Cloudinary)</label>
+                        <input type="url" id="profil-logo" placeholder="https://res.cloudinary.com/...">
+                    </div>
+                    <button class="btn-primary" onclick="saveProfil()">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Profil
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB: BIAYA -->
+            <section class="tab-content" id="tab-biaya">
+                <div class="card">
+                    <h2><i class="fa-solid fa-money-bill-wave"></i> Pengaturan Biaya Iuran</h2>
+                    <p class="card-sub">Tentukan nominal iuran bulanan per kelompok umur (dalam Rupiah).</p>
+                    <div id="alert-biaya" class="alert"></div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label>Iuran U-8</label>
+                            <input type="number" id="biaya-u8" min="0" step="1000" placeholder="150000">
+                        </div>
+                        <div class="form-group">
+                            <label>Iuran U-10</label>
+                            <input type="number" id="biaya-u10" min="0" step="1000" placeholder="175000">
+                        </div>
+                        <div class="form-group">
+                            <label>Iuran U-12</label>
+                            <input type="number" id="biaya-u12" min="0" step="1000" placeholder="200000">
+                        </div>
+                        <div class="form-group">
+                            <label>Iuran U-14</label>
+                            <input type="number" id="biaya-u14" min="0" step="1000" placeholder="225000">
+                        </div>
+                        <div class="form-group">
+                            <label>Iuran U-16</label>
+                            <input type="number" id="biaya-u16" min="0" step="1000" placeholder="250000">
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="saveBiaya()">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan Biaya
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB: MANAJEMEN AKUN -->
+            <section class="tab-content" id="tab-akun">
+                <div class="card">
+                    <h2><i class="fa-solid fa-users-gear"></i> Manajemen Akun</h2>
+                    <p class="card-sub">Kelola akun Admin & Pelatih. Akun wali murid biasanya dibuat melalui pendaftaran mandiri.</p>
+                    <div id="alert-akun" class="alert"></div>
+
+                    <div style="margin-bottom:15px; display:flex; justify-content:flex-end;">
+                        <button class="btn-primary" onclick="openModalAkun()">
+                            <i class="fa-solid fa-plus"></i> Tambah Akun Baru
+                        </button>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nama</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-akun">
+                                <tr><td colspan="4" style="text-align:center; color:var(--text-light);">Memuat data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: PENGATURAN WEB -->
+            <section class="tab-content" id="tab-web">
+                <div class="card">
+                    <h2><i class="fa-solid fa-globe"></i> Pengaturan Web (Landing Page)</h2>
+                    <p class="card-sub">Ubah teks yang tampil di halaman beranda (index.html).</p>
+                    <div id="alert-web" class="alert"></div>
+
+                    <div class="form-group">
+                        <label>Judul Hero (H1)</label>
+                        <input type="text" id="web-hero-title" placeholder="Cetak Generasi Pesepakbola Hebat Bersama Kami">
+                    </div>
+                    <div class="form-group">
+                        <label>Deskripsi Hero</label>
+                        <textarea id="web-hero-subtitle" rows="3" placeholder="Pendidikan sepak bola usia dini yang menyenangkan..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Teks Tentang Kami</label>
+                        <textarea id="web-about" rows="4" placeholder="Sejarah singkat SSB, visi misi, dll..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Info Jadwal Umum (Tampil di Beranda)</label>
+                        <textarea id="web-jadwal" rows="3" placeholder="Senin & Rabu, 15.30 - 17.00 WIB - Lapangan X"></textarea>
+                    </div>
+                    <button class="btn-primary" onclick="saveWeb()">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan Web
+                    </button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- MODAL TAMBAH/EDIT AKUN -->
+    <div class="modal-overlay" id="modal-akun">
+        <div class="modal">
+            <h3 id="modal-akun-title"><i class="fa-solid fa-user-plus"></i> Tambah Akun Baru</h3>
+            <input type="hidden" id="akun-id-edit">
+
+            <div class="form-group">
+                <label>Nama Lengkap</label>
+                <input type="text" id="akun-nama" placeholder="Nama lengkap">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="akun-email" placeholder="email@domain.com">
+            </div>
+            <div class="form-group">
+                <label>No. Telepon</label>
+                <input type="tel" id="akun-telepon" placeholder="08xxxxxxxxxx">
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select id="akun-role">
+                    <option value="admin">Admin</option>
+                    <option value="pelatih">Pelatih</option>
+                    <option value="wali_murid">Wali Murid</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="text" id="akun-password" placeholder="Minimal 6 karakter">
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModalAkun()">Batal</button>
+                <button class="btn-primary" onclick="submitAkun()" id="btn-submit-akun">
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import {
+            getFirestore, doc, getDoc, setDoc, addDoc, collection, getDocs,
+            updateDoc, deleteDoc, query, where
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAehuT1RmzdPa4EuCrKIF9EQmnAYLfMR4M",
+            authDomain: "project-client-381ae.firebaseapp.com",
+            projectId: "project-client-381ae",
+            storageBucket: "project-client-381ae.firebasestorage.app",
+            messagingSenderId: "804908618382",
+            appId: "1:804908618382:web:d28880caae37692fea2fdf"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // ============ TAB SWITCH ============
+        window.switchTab = function(name) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            document.querySelector(`.tab-btn[data-tab="${name}"]`).classList.add('active');
+        };
+
+        // ============ HELPER ALERT ============
+        function showAlert(id, msg, type) {
+            const el = document.getElementById(id);
+            el.textContent = msg;
+            el.className = 'alert alert-' + type;
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 4000);
+        }
+
+        // ============ TAB 1: PROFIL SSB ============
+        async function loadProfil() {
+            try {
+                const snap = await getDoc(doc(db, "bankid_settings", "profil"));
+                if (snap.exists()) {
+                    const d = snap.data();
+                    document.getElementById('profil-nama').value = d.nama || '';
+                    document.getElementById('profil-email').value = d.email || '';
+                    document.getElementById('profil-telepon').value = d.telepon || '';
+                    document.getElementById('profil-alamat').value = d.alamat || '';
+                    document.getElementById('profil-logo').value = d.logoUrl || '';
+                }
+            } catch (e) { console.error("Gagal load profil:", e); }
+        }
+
+        window.saveProfil = async function() {
+            try {
+                await setDoc(doc(db, "bankid_settings", "profil"), {
+                    nama: document.getElementById('profil-nama').value.trim(),
+                    email: document.getElementById('profil-email').value.trim(),
+                    telepon: document.getElementById('profil-telepon').value.trim(),
+                    alamat: document.getElementById('profil-alamat').value.trim(),
+                    logoUrl: document.getElementById('profil-logo').value.trim(),
+                    updatedAt: new Date()
+                }, { merge: true });
+                showAlert('alert-profil', '✅ Profil SSB berhasil disimpan!', 'success');
+            } catch (e) {
+                console.error(e);
+                showAlert('alert-profil', 'Gagal menyimpan profil.', 'error');
+            }
+        };
+
+        // ============ TAB 2: BIAYA IURAN ============
+        async function loadBiaya() {
+            try {
+                const snap = await getDoc(doc(db, "bankid_settings", "biaya"));
+                if (snap.exists()) {
+                    const d = snap.data();
+                    document.getElementById('biaya-u8').value = d.u8 || '';
+                    document.getElementById('biaya-u10').value = d.u10 || '';
+                    document.getElementById('biaya-u12').value = d.u12 || '';
+                    document.getElementById('biaya-u14').value = d.u14 || '';
+                    document.getElementById('biaya-u16').value = d.u16 || '';
+                }
+            } catch (e) { console.error("Gagal load biaya:", e); }
+        }
+
+        window.saveBiaya = async function() {
+            try {
+                await setDoc(doc(db, "bankid_settings", "biaya"), {
+                    u8: Number(document.getElementById('biaya-u8').value) || 0,
+                    u10: Number(document.getElementById('biaya-u10').value) || 0,
+                    u12: Number(document.getElementById('biaya-u12').value) || 0,
+                    u14: Number(document.getElementById('biaya-u14').value) || 0,
+                    u16: Number(document.getElementById('biaya-u16').value) || 0,
+                    updatedAt: new Date()
+                }, { merge: true });
+                showAlert('alert-biaya', '✅ Pengaturan biaya berhasil disimpan!', 'success');
+            } catch (e) {
+                console.error(e);
+                showAlert('alert-biaya', 'Gagal menyimpan biaya.', 'error');
+            }
+        };
+
+        // ============ TAB 3: MANAJEMEN AKUN ============
+        window._usersCache = [];
+
+        async function loadAkun() {
+            const tbody = document.getElementById('tbody-akun');
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-light);">Memuat data...</td></tr>';
+            try {
+                const snap = await getDocs(collection(db, "bankid_users"));
+                const rows = [];
+                snap.forEach(d => { rows.push({ id: d.id, ...d.data() }); });
+                window._usersCache = rows;
+
+                if (rows.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--text-light);">Belum ada akun.</td></tr>';
+                    return;
+                }
+
+                // Urutkan: admin dulu, lalu pelatih, lalu wali murid
+                const order = { admin: 0, pelatih: 1, wali_murid: 2 };
+                rows.sort((a, b) => (order[a.role] ?? 9) - (order[b.role] ?? 9));
+
+                tbody.innerHTML = rows.map(u => `
+                    <tr>
+                        <td>${u.name || '-'}</td>
+                        <td>${u.email || '-'}</td>
+                        <td><span class="badge badge-${u.role || 'wali_murid'}">${(u.role || '').replace('_', ' ').toUpperCase()}</span></td>
+                        <td>
+                            <button class="btn-icon-action" onclick="resetPassword('${u.id}')">
+                                <i class="fa-solid fa-key"></i> Reset
+                            </button>
+                            <button class="btn-icon-action" onclick="editAkun('${u.id}')">
+                                <i class="fa-solid fa-pen"></i> Edit
+                            </button>
+                            <button class="btn-danger" onclick="hapusAkun('${u.id}')">
+                                <i class="fa-solid fa-trash"></i> Hapus
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) {
+                console.error(e);
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--danger);">Gagal memuat data akun.</td></tr>';
+            }
+        }
+
+        window.openModalAkun = function(editData = null) {
+            document.getElementById('modal-akun-title').innerHTML = editData
+                ? '<i class="fa-solid fa-user-pen"></i> Edit Akun'
+                : '<i class="fa-solid fa-user-plus"></i> Tambah Akun Baru';
+            document.getElementById('akun-id-edit').value = editData?.id || '';
+            document.getElementById('akun-nama').value = editData?.name || '';
+            document.getElementById('akun-email').value = editData?.email || '';
+            document.getElementById('akun-telepon').value = editData?.phone || '';
+            document.getElementById('akun-role').value = editData?.role || 'admin';
+            document.getElementById('akun-password').value = editData?.password || '';
+            document.getElementById('modal-akun').classList.add('show');
+        };
+
+        window.closeModalAkun = function() {
+            document.getElementById('modal-akun').classList.remove('show');
+        };
+
+        window.editAkun = function(id) {
+            const u = (window._usersCache || []).find(x => x.id === id);
+            if (u) window.openModalAkun(u);
+        };
+
+        window.submitAkun = async function() {
+            const id = document.getElementById('akun-id-edit').value;
+            const nama = document.getElementById('akun-nama').value.trim();
+            const email = document.getElementById('akun-email').value.trim();
+            const telepon = document.getElementById('akun-telepon').value.trim();
+            const role = document.getElementById('akun-role').value;
+            const password = document.getElementById('akun-password').value;
+
+            if (!nama || !email || !password) {
+                alert('Nama, Email, dan Password wajib diisi!');
+                return;
+            }
+            if (password.length < 6) {
+                alert('Password minimal 6 karakter!');
+                return;
+            }
+
+            const btn = document.getElementById('btn-submit-akun');
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+
+            try {
+                if (id) {
+                    // EDIT
+                    await updateDoc(doc(db, "bankid_users", id), {
+                        name: nama, email, phone: telepon, role, password, updatedAt: new Date()
+                    });
+                    showAlert('alert-akun', '✅ Akun berhasil diperbarui!', 'success');
+                } else {
+                    // CREATE — cek email unik dulu
+                    const q = query(collection(db, "bankid_users"), where("email", "==", email));
+                    const snap = await getDocs(q);
+                    if (!snap.empty) {
+                        showAlert('alert-akun', 'Email sudah terdaftar, gunakan email lain.', 'error');
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan';
+                        return;
+                    }
+                    await addDoc(collection(db, "bankid_users"), {
+                        name: nama, email, phone: telepon, role, password,
+                        status: 'active', createdAt: new Date()
+                    });
+                    showAlert('alert-akun', '✅ Akun baru berhasil ditambahkan!', 'success');
+                }
+                window.closeModalAkun();
+                loadAkun();
+            } catch (e) {
+                console.error(e);
+                showAlert('alert-akun', 'Gagal menyimpan akun.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan';
+            }
+        };
+
+        window.resetPassword = async function(id) {
+            const u = (window._usersCache || []).find(x => x.id === id);
+            const nama = u?.name || 'akun ini';
+            const newPw = prompt(`Reset password untuk "${nama}".\nMasukkan password baru (min. 6 karakter):`);
+            if (newPw === null) return; // user cancel
+            if (newPw.length < 6) { alert('Password minimal 6 karakter!'); return; }
+            try {
+                await updateDoc(doc(db, "bankid_users", id), { password: newPw, updatedAt: new Date() });
+                showAlert('alert-akun', `✅ Password "${nama}" berhasil direset.`, 'success');
+            } catch (e) {
+                console.error(e);
+                showAlert('alert-akun', 'Gagal reset password.', 'error');
+            }
+        };
+
+        window.hapusAkun = async function(id) {
+            const u = (window._usersCache || []).find(x => x.id === id);
+            const nama = u?.name || 'akun ini';
+            if (!confirm(`Yakin ingin menghapus akun "${nama}"?\nTindakan ini tidak dapat dibatalkan.`)) return;
+            try {
+                await deleteDoc(doc(db, "bankid_users", id));
+                showAlert('alert-akun', `✅ Akun "${nama}" berhasil dihapus.`, 'success');
+                loadAkun();
+            } catch (e) {
+                console.error(e);
+                showAlert('alert-akun', 'Gagal menghapus akun.', 'error');
+            }
+        };
+
+        // ============ TAB 4: PENGATURAN WEB ============
+        async function loadWeb() {
+            try {
+                const snap = await getDoc(doc(db, "bankid_settings", "web"));
+                if (snap.exists()) {
+                    const d = snap.data();
+                    document.getElementById('web-hero-title').value = d.heroTitle || '';
+                    document.getElementById('web-hero-subtitle').value = d.heroSubtitle || '';
+                    document.getElementById('web-about').value = d.aboutText || '';
+                    document.getElementById('web-jadwal').value = d.jadwalUmum || '';
+                }
+            } catch (e) { console.error("Gagal load web:", e); }
+        }
+
+        window.saveWeb = async function() {
+            try {
+                await setDoc(doc(db, "bankid_settings", "web"), {
+                    heroTitle: document.getElementById('web-hero-title').value.trim(),
+                    heroSubtitle: document.getElementById('web-hero-subtitle').value.trim(),
+                    aboutText: document.getElementById('web-about').value.trim(),
+                    jadwalUmum: document.getElementById('web-jadwal').value.trim(),
+                    updatedAt: new Date()
+                }, { merge: true });
+                showAlert('alert-web', '✅ Pengaturan web berhasil disimpan!', 'success');
+            } catch (e) {
+                console.error(e);
+                showAlert('alert-web', 'Gagal menyimpan pengaturan web.', 'error');
+            }
+        };
+
+        // ============ INIT ============
+        loadProfil();
+        loadBiaya();
+        loadAkun();
+        loadWeb();
+
+        // Tutup modal jika klik area gelap di luar
+        document.getElementById('modal-akun').addEventListener('click', (e) => {
+            if (e.target.id === 'modal-akun') window.closeModalAkun();
+        });
+    </script>
+</body>
+</html>
