@@ -536,14 +536,22 @@
                     return;
                 }
 
-                showAlert(`Selamat datang, ${userData.name}!`, 'success');
-                setTimeout(() => {
-                    if (userData.role === 'admin') {
-                        window.location.href = 'manajemen.html';
-                    } else {
-                        window.location.href = 'pelatih.html';
-                    }
-                }, 1500);
+ // ✅ SIMPAN SESSION KE LOCALSTORAGE (tambahan baru)
+localStorage.setItem('bankid_admin', JSON.stringify({
+    name: userData.name,
+    email: userData.email,
+    role: userData.role,
+    loginAt: Date.now()
+}));
+
+showAlert(`Selamat datang, ${userData.name}!`, 'success');
+setTimeout(() => {
+    if (userData.role === 'admin') {
+        window.location.href = 'manajemen.html';
+    } else {
+        window.location.href = 'pelatih.html';
+    }
+}, 1500);
 
             } catch (error) {
                 console.error("Error login: ", error);
