@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pelatih - Bandar Kids Soccer School</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #d32f2f;
+            --primary-hover: #b71c1c;
+            --bg-color: #f4f7f6;
+            --text-dark: #333;
+            --text-light: #666;
+            --white: #ffffff;
+            --border-color: #e0e0e0;
+            --success: #2e7d32;
+            --success-bg: #e8f5e9;
+            --danger: #c62828;
+            --danger-bg: #ffebee;
+            --info: #1565c0;
+            --info-bg: #e3f2fd;
+            --warning: #ef6c00;
+            --warning-bg: #fff3e0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg-color); color: var(--text-dark); line-height: 1.6; }
+
+        /* ==== NAVBAR ==== */
+        nav {
+            background: var(--white); padding: 12px 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 42px; }
+        .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+        .brand-name { font-size: 20px; font-weight: 700; color: var(--primary-color); letter-spacing: 0.5px; }
+        .brand-sub { font-size: 9px; font-weight: 600; color: var(--primary-color); }
+        .brand-loc { font-size: 7px; color: var(--text-dark); }
+
+        .nav-right { display: flex; align-items: center; gap: 10px; }
+        .user-chip {
+            display: flex; align-items: center; gap: 8px;
+            background: #fafafa; padding: 6px 12px; border-radius: 20px;
+            font-size: 13px; font-weight: 600; color: var(--text-dark);
+            border: 1px solid var(--border-color);
+        }
+        .user-chip i { color: var(--primary-color); }
+        .btn-nav-icon {
+            width: 38px; height: 38px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--white); color: var(--primary-color);
+            border: 1.5px solid var(--primary-color); cursor: pointer;
+            font-size: 15px; transition: all 0.2s; text-decoration: none;
+        }
+        .btn-nav-icon:hover { background: var(--primary-color); color: var(--white); }
+
+        /* ==== LAYOUT ==== */
+        .layout {
+            display: flex; gap: 20px; padding: 25px 5%;
+            max-width: 1400px; margin: 0 auto; align-items: flex-start;
+        }
+        .sidebar {
+            width: 240px; flex-shrink: 0;
+            background: var(--white); border-radius: 12px;
+            padding: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            position: sticky; top: 90px;
+        }
+        .sidebar-title {
+            font-size: 11px; text-transform: uppercase; color: var(--text-light);
+            letter-spacing: 1px; font-weight: 700; padding: 8px 10px; margin-bottom: 5px;
+        }
+        .tab-btn {
+            display: flex; align-items: center; gap: 10px;
+            width: 100%; padding: 11px 14px;
+            background: transparent; border: none; border-radius: 8px;
+            font-size: 14px; font-weight: 600; color: var(--text-dark);
+            cursor: pointer; text-align: left; transition: all 0.2s;
+            margin-bottom: 4px; font-family: inherit;
+        }
+        .tab-btn i { width: 18px; color: var(--text-light); }
+        .tab-btn:hover { background: #fdf0f0; color: var(--primary-color); }
+        .tab-btn:hover i { color: var(--primary-color); }
+        .tab-btn.active { background: var(--primary-color); color: var(--white); }
+        .tab-btn.active i { color: var(--white); }
+
+        .content { flex: 1; min-width: 0; }
+        .tab-content { display: none; animation: fadeIn 0.25s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--white); border-radius: 12px;
+            padding: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            font-size: 20px; color: var(--primary-color);
+            margin-bottom: 5px; display: flex; align-items: center; gap: 10px;
+        }
+        .card .card-sub { color: var(--text-light); font-size: 13px; margin-bottom: 22px; }
+
+        /* ==== JADWAL CARDS ==== */
+        .section-label {
+            font-size: 12px; text-transform: uppercase; letter-spacing: 1px;
+            color: var(--text-light); font-weight: 700;
+            margin: 20px 0 10px 0;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .section-label i { color: var(--primary-color); }
+        .section-label:first-child { margin-top: 0; }
+
+        .jadwal-card {
+            background: var(--white); border-radius: 12px;
+            padding: 18px 20px; margin-bottom: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            border-left: 4px solid var(--primary-color);
+            display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+        }
+        .jadwal-card.today { border-left-color: var(--success); background: linear-gradient(to right, #f1f8e9, var(--white)); }
+        .jadwal-card.past { border-left-color: #bbb; opacity: 0.85; }
+        .jadwal-date-box {
+            text-align: center; min-width: 66px; padding: 8px 6px;
+            background: #fdf0f0; border-radius: 10px;
+        }
+        .jadwal-card.today .jadwal-date-box { background: var(--success-bg); }
+        .jadwal-card.past .jadwal-date-box { background: #f5f5f5; }
+        .jadwal-date-box .day { font-size: 22px; font-weight: 700; color: var(--primary-color); line-height: 1; }
+        .jadwal-card.today .jadwal-date-box .day { color: var(--success); }
+        .jadwal-card.past .jadwal-date-box .day { color: #888; }
+        .jadwal-date-box .month { font-size: 10px; text-transform: uppercase; font-weight: 700; color: var(--text-light); margin-top: 2px; }
+
+        .jadwal-info { flex: 1; min-width: 200px; }
+        .jadwal-info h4 {
+            font-size: 15px; font-weight: 700; margin-bottom: 4px;
+            display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        }
+        .jadwal-info .meta { font-size: 12px; color: var(--text-light); display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+        .jadwal-info .meta span { display: inline-flex; align-items: center; gap: 5px; }
+        .jadwal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        /* ==== BADGES ==== */
+        .badge {
+            display: inline-block; padding: 3px 10px; border-radius: 20px;
+            font-size: 11px; font-weight: 700; white-space: nowrap;
+        }
+        .badge-latihan { background: var(--info-bg); color: var(--info); }
+        .badge-pertandingan { background: var(--danger-bg); color: var(--danger); }
+        .badge-u8 { background: #fce4ec; color: #ad1457; }
+        .badge-u10 { background: #f3e5f5; color: #6a1b9a; }
+        .badge-u12 { background: #e3f2fd; color: #0d47a1; }
+        .badge-u14 { background: #e8f5e9; color: #1b5e20; }
+        .badge-u16 { background: #fff3e0; color: #e65100; }
+        .badge-hadir { background: var(--success-bg); color: var(--success); }
+        .badge-sakit { background: var(--warning-bg); color: var(--warning); }
+        .badge-izin { background: var(--info-bg); color: var(--info); }
+        .badge-alpa { background: var(--danger-bg); color: var(--danger); }
+        .badge-today { background: var(--success); color: #fff; }
+
+        /* ==== BUTTONS ==== */
+        .btn-primary {
+            background: var(--primary-color); color: var(--white);
+            border: none; padding: 11px 22px; border-radius: 8px;
+            font-weight: 600; font-size: 14px; cursor: pointer;
+            transition: background 0.3s; font-family: inherit;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-secondary {
+            background: #f0f0f0; color: var(--text-dark); border: none;
+            padding: 9px 18px; border-radius: 8px; font-weight: 600;
+            font-size: 13px; cursor: pointer; transition: background 0.3s; font-family: inherit;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-secondary:hover { background: #e0e0e0; }
+        .btn-sm { padding: 8px 14px; font-size: 12.5px; }
+        .btn-action {
+            padding: 8px 14px; border-radius: 8px; font-size: 12.5px;
+            font-weight: 600; cursor: pointer; border: none;
+            font-family: inherit; display: inline-flex; align-items: center; gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-absensi { background: var(--info); color: #fff; }
+        .btn-absensi:hover { background: #0d47a1; }
+        .btn-raport { background: var(--success); color: #fff; }
+        .btn-raport:hover { background: #1b5e20; }
+        .btn-edit-absensi { background: var(--warning-bg); color: var(--warning); border: 1px solid #ffcc80; }
+        .btn-edit-absensi:hover { background: var(--warning); color: #fff; }
+        .btn-outline {
+            background: var(--white); color: var(--primary-color);
+            border: 1.5px solid var(--primary-color);
+        }
+        .btn-outline:hover { background: var(--primary-color); color: #fff; }
+
+        /* ==== ALERTS ==== */
+        .alert {
+            padding: 12px 15px; border-radius: 8px; margin-bottom: 15px;
+            font-size: 13px; display: none;
+        }
+        .alert-error { background: var(--danger-bg); color: var(--danger); border: 1px solid #ffcdd2; }
+        .alert-success { background: var(--success-bg); color: var(--success); border: 1px solid #c8e6c9; }
+
+        /* ==== TABLE ==== */
+        .table-wrapper { overflow-x: auto; border-radius: 8px; margin-top: 10px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 500px; }
+        table th {
+            background: #fafafa; padding: 12px 14px; text-align: left;
+            font-weight: 700; font-size: 11px; color: var(--text-light);
+            text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        table td { padding: 12px 14px; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+        table tr:hover { background: #fafafa; }
+        .empty-row td {
+            text-align: center; color: var(--text-light);
+            font-style: italic; padding: 30px 14px;
+        }
+
+        /* ==== MODAL ==== */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.55); z-index: 1000;
+            justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal {
+            background: var(--white); border-radius: 12px; padding: 25px;
+            max-width: 620px; width: 100%; max-height: 92vh; overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: popIn 0.25s ease;
+        }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .modal h3 {
+            color: var(--primary-color); margin-bottom: 8px;
+            font-size: 18px; display: flex; align-items: center; gap: 8px;
+        }
+        .modal .modal-sub { font-size: 12px; color: var(--text-light); margin-bottom: 18px; }
+        .modal-actions {
+            display: flex; justify-content: flex-end; gap: 10px;
+            margin-top: 22px; padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* ==== FORM ==== */
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            display: block; margin-bottom: 6px;
+            font-size: 13px; font-weight: 600; color: var(--text-dark);
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%; padding: 10px 12px;
+            border: 1px solid var(--border-color); border-radius: 8px;
+            font-size: 14px; outline: none; transition: border 0.3s;
+            font-family: inherit; background: #fff;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--primary-color);
+        }
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+        /* ==== ABSENSI TABLE ==== */
+        .absensi-table { min-width: 100%; }
+        .absensi-table td { padding: 8px 10px; }
+        .absensi-table th { padding: 10px; font-size: 10px; }
+        .radio-group { display: flex; gap: 3px; justify-content: center; }
+        .radio-group label {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 30px; height: 30px; border-radius: 6px;
+            background: #fafafa; border: 1.5px solid var(--border-color);
+            cursor: pointer; transition: all 0.15s;
+            font-size: 12px; font-weight: 700; color: var(--text-light);
+            position: relative;
+        }
+        .radio-group input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+        .radio-group label[data-status="hadir"]:hover, .radio-group label[data-status="hadir"]:has(input:checked) { background: var(--success); color: #fff; border-color: var(--success); }
+        .radio-group label[data-status="sakit"]:hover, .radio-group label[data-status="sakit"]:has(input:checked) { background: var(--warning); color: #fff; border-color: var(--warning); }
+        .radio-group label[data-status="izin"]:hover, .radio-group label[data-status="izin"]:has(input:checked) { background: var(--info); color: #fff; border-color: var(--info); }
+        .radio-group label[data-status="alpa"]:hover, .radio-group label[data-status="alpa"]:has(input:checked) { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+        /* ==== RAPORT SCORE GRID ==== */
+        .score-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .score-item {
+            background: #fafafa; padding: 12px; border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+        .score-item label {
+            display: block; font-size: 12px; font-weight: 600;
+            color: var(--text-light); margin-bottom: 6px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .score-item input {
+            width: 100%; padding: 8px 10px; border: 1px solid var(--border-color);
+            border-radius: 6px; font-size: 16px; text-align: center;
+            font-weight: 700; color: var(--primary-color);
+        }
+        .score-item input:focus { border-color: var(--primary-color); outline: none; }
+
+        /* ==== RESPONSIVE ==== */
+        @media (max-width: 900px) {
+            .layout { flex-direction: column; padding: 15px; gap: 15px; }
+            .sidebar {
+                width: 100%; position: static;
+                display: flex; overflow-x: auto;
+                padding: 10px; gap: 6px;
+                scrollbar-width: none; border-radius: 10px;
+            }
+            .sidebar::-webkit-scrollbar { display: none; }
+            .sidebar-title { display: none; }
+            .tab-btn {
+                flex-shrink: 0; margin-bottom: 0;
+                width: auto; padding: 9px 14px;
+                font-size: 13px; white-space: nowrap;
+            }
+            .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+            .score-grid { grid-template-columns: 1fr 1fr; }
+            .card { padding: 18px; }
+            .card h2 { font-size: 17px; }
+            .jadwal-card { padding: 14px; }
+            .jadwal-date-box { min-width: 55px; padding: 6px 4px; }
+            .jadwal-date-box .day { font-size: 18px; }
+            .jadwal-info h4 { font-size: 14px; }
+            .jadwal-actions { width: 100%; }
+            .jadwal-actions .btn-action { flex: 1; justify-content: center; }
+            .brand-name { font-size: 16px; }
+            .brand-sub { font-size: 8px; }
+            .brand-loc { font-size: 6px; }
+            .logo img { height: 34px; }
+            .user-chip { padding: 5px 8px; font-size: 11px; }
+            .user-chip span.name { display: none; }
+            .btn-nav-icon { width: 34px; height: 34px; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+        <div class="logo">
+            <img src="logobankid.png" alt="Logo Bandar Kids">
+            <div class="logo-text">
+                <span class="brand-name">BANKID</span>
+                <span class="brand-sub">BANDAR KIDS SOCCER SCHOOL</span>
+                <span class="brand-loc">Kediri, Jawa Timur</span>
+            </div>
+        </div>
+        <div class="nav-right">
+            <div class="user-chip">
+                <i class="fa-solid fa-user-tie"></i>
+                <span class="name" id="nav-user-name">Pelatih</span>
+            </div>
+            <button class="btn-nav-icon" title="Logout" onclick="logout()">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- LAYOUT -->
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-title">Menu Pelatih</div>
+            <button class="tab-btn active" data-tab="jadwal" onclick="switchTab('jadwal')">
+                <i class="fa-solid fa-calendar-days"></i> <span>Jadwal Saya</span>
+            </button>
+            <button class="tab-btn" data-tab="absensi" onclick="switchTab('absensi')">
+                <i class="fa-solid fa-clipboard-check"></i> <span>Riwayat Absensi</span>
+            </button>
+            <button class="tab-btn" data-tab="raport" onclick="switchTab('raport')">
+                <i class="fa-solid fa-file-lines"></i> <span>Riwayat Raport</span>
+            </button>
+        </aside>
+
+        <!-- CONTENT -->
+        <main class="content">
+
+            <!-- ============ TAB 1: JADWAL ============ -->
+            <section class="tab-content active" id="tab-jadwal">
+                <div id="alert-jadwal" class="alert"></div>
+                <div id="jadwal-container">
+                    <div style="text-align:center; padding:40px; color:var(--text-light);">
+                        <i class="fa-solid fa-spinner fa-spin" style="font-size:24px;"></i>
+                        <p style="margin-top:10px; font-size:13px;">Memuat jadwal...</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ TAB 2: RIWAYAT ABSENSI ============ -->
+            <section class="tab-content" id="tab-absensi">
+                <div class="card">
+                    <h2><i class="fa-solid fa-clipboard-check"></i> Riwayat Absensi</h2>
+                    <p class="card-sub">Daftar absensi yang pernah Anda input. Klik "Lihat" untuk detail.</p>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Kel. Umur</th>
+                                    <th>Jadwal</th>
+                                    <th>Hadir</th>
+                                    <th>Sakit</th>
+                                    <th>Izin</th>
+                                    <th>Alpa</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-absensi">
+                                <tr class="empty-row"><td colspan="8">Memuat data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ TAB 3: RIWAYAT RAPORT ============ -->
+            <section class="tab-content" id="tab-raport">
+                <div class="card">
+                    <h2><i class="fa-solid fa-file-lines"></i> Riwayat Raport</h2>
+                    <p class="card-sub">Daftar raport yang pernah Anda input. Klik "Lihat" untuk detail.</p>
+                    <div class="filter-bar" style="display:flex; gap:10px; margin-bottom:15px; flex-wrap:wrap; align-items:center;">
+                        <label style="font-size:13px; font-weight:600;">Filter Periode:</label>
+                        <input type="month" id="filter-raport-bulan" onchange="renderRaportTable()" style="padding:8px 12px; border:1px solid var(--border-color); border-radius:8px; font-size:13px; font-family:inherit; outline:none;">
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th>Nama Siswa</th>
+                                    <th>Kel. Umur</th>
+                                    <th>Periode</th>
+                                    <th>Rata-rata</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-raport">
+                                <tr class="empty-row"><td colspan="6">Memuat data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ============ MODAL ABSENSI ============ -->
+    <div class="modal-overlay" id="modal-absensi">
+        <div class="modal" style="max-width:720px;">
+            <h3><i class="fa-solid fa-clipboard-check"></i> Isi Absensi</h3>
+            <p class="modal-sub" id="absensi-subtitle">—</p>
+            <div id="alert-absensi" class="alert"></div>
+
+            <div id="absensi-content">
+                <p style="text-align:center; color:var(--text-light); font-size:13px; padding:20px;">
+                    <i class="fa-solid fa-spinner fa-spin"></i> Memuat siswa...
+                </p>
+            </div>
+
+            <div class="form-group" style="margin-top:15px;">
+                <label>Catatan Umum (Opsional)</label>
+                <textarea id="absensi-catatan" rows="2" placeholder="Contoh: Latihan fokus pada passing & control"></textarea>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModalAbsensi()">Batal</button>
+                <button class="btn-primary" onclick="submitAbsensi()" id="btn-submit-absensi">
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan Absensi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ MODAL RAPORT ============ -->
+    <div class="modal-overlay" id="modal-raport">
+        <div class="modal">
+            <h3><i class="fa-solid fa-file-lines"></i> Isi Raport Siswa</h3>
+            <p class="modal-sub" id="raport-subtitle">—</p>
+            <div id="alert-raport" class="alert"></div>
+
+            <div class="form-group">
+                <label>Pilih Siswa</label>
+                <select id="raport-siswa" onchange="loadExistingRaport()">
+                    <option value="">— Pilih Siswa —</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Periode</label>
+                <input type="month" id="raport-periode">
+            </div>
+
+            <div id="raport-form-area" style="display:none;">
+                <div class="score-grid" style="margin-top:5px;">
+                    <div class="score-item">
+                        <label>Dribbling</label>
+                        <input type="number" id="score-dribbling" min="0" max="100" placeholder="0-100">
+                    </div>
+                    <div class="score-item">
+                        <label>Passing</label>
+                        <input type="number" id="score-passing" min="0" max="100" placeholder="0-100">
+                    </div>
+                    <div class="score-item">
+                        <label>Shooting</label>
+                        <input type="number" id="score-shooting" min="0" max="100" placeholder="0-100">
+                    </div>
+                    <div class="score-item">
+                        <label>Ball Control</label>
+                        <input type="number" id="score-control" min="0" max="100" placeholder="0-100">
+                    </div>
+                    <div class="score-item">
+                        <label>Attitude / Sikap</label>
+                        <input type="number" id="score-attitude" min="0" max="100" placeholder="0-100">
+                    </div>
+                    <div class="score-item">
+                        <label>Rata-rata</label>
+                        <input type="text" id="score-rata" disabled style="background:#f0f0f0; cursor:not-allowed;">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top:15px;">
+                    <label>Catatan Pelatih</label>
+                    <textarea id="raport-catatan" rows="3" placeholder="Catatan perkembangan, saran latihan di rumah, dll..."></textarea>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModalRaport()">Batal</button>
+                <button class="btn-primary" onclick="submitRaport()" id="btn-submit-raport">
+                    <i class="fa-solid fa-floppy-disk"></i> Simpan Raport
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ MODAL DETAIL ABSENSI ============ -->
+    <div class="modal-overlay" id="modal-detail-absensi">
+        <div class="modal" style="max-width:600px;">
+            <h3><i class="fa-solid fa-list-check"></i> Detail Absensi</h3>
+            <div id="detail-absensi-content"></div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModalDetailAbsensi()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ MODAL DETAIL RAPORT ============ -->
+    <div class="modal-overlay" id="modal-detail-raport">
+        <div class="modal">
+            <h3><i class="fa-solid fa-file-lines"></i> Detail Raport</h3>
+            <div id="detail-raport-content"></div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeModalDetailRaport()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ FIREBASE SDK ============ -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import {
+            getFirestore, collection, doc, getDoc, getDocs, addDoc,
+            updateDoc, deleteDoc, query, where
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAehuT1RmzdPa4EuCrKIF9EQmnAYLfMR4M",
+            authDomain: "project-client-381ae.firebaseapp.com",
+            projectId: "project-client-381ae",
+            storageBucket: "project-client-381ae.firebasestorage.app",
+            messagingSenderId: "804908618382",
+            appId: "1:804908618382:web:d28880caae37692fea2fdf"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // ============ SESSION GUARD ============
+        const session = (() => {
+            try { return JSON.parse(localStorage.getItem('bankid_admin') || 'null'); }
+            catch { return null; }
+        })();
+        if (!session || session.role !== 'pelatih') {
+            alert('Anda harus login sebagai pelatih terlebih dahulu.');
+            window.location.href = 'index.html';
+        } else {
+            document.getElementById('nav-user-name').textContent = session.name || 'Pelatih';
+        }
+
+        window.logout = function() {
+            if (confirm('Yakin ingin keluar?')) {
+                localStorage.removeItem('bankid_admin');
+                window.location.href = 'index.html';
+            }
+        };
+
+        // ============ STATE ============
+        window._jadwalCache = [];
+        window._siswaCache = [];
+        window._absensiCache = [];
+        window._raportCache = [];
+        window._currentJadwal = null;
+
+        // ============ HELPERS ============
+        function showAlert(id, msg, type) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = msg;
+            el.className = 'alert alert-' + type;
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 4000);
+        }
+
+        function todayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function currentMonthKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function monthKeyToLabel(key) {
+            if (!key) return '-';
+            const [y, m] = key.split('-');
+            const bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+            return `${bulan[parseInt(m) - 1]} ${y}`;
+        }
+
+        function formatDate(val) {
+            if (!val) return '-';
+            let d;
+            if (val.toDate) d = val.toDate();
+            else if (val instanceof Date) d = val;
+            else if (typeof val === 'string' && val.length === 10) d = new Date(val + 'T00:00:00');
+            else d = new Date(val);
+            if (isNaN(d)) return val;
+            return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function escapeHtml(s) {
+            if (s == null) return '';
+            return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        function getAgeGroupBadge(ag) {
+            return `badge-${(ag || 'u8').toLowerCase().replace('-', '')}`;
+        }
+
+        // ============ TAB SWITCH ============
+        window.switchTab = function(name) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            document.querySelector(`.tab-btn[data-tab="${name}"]`).classList.add('active');
+
+            if (name === 'jadwal') loadJadwal();
+            if (name === 'absensi') loadRiwayatAbsensi();
+            if (name === 'raport') loadRiwayatRaport();
+        };
+
+        // ============ TAB 1: JADWAL ============
+        async function loadJadwal() {
+            const container = document.getElementById('jadwal-container');
+            try {
+                const q = query(
+                    collection(db, "bankid_schedules"),
+                    where("pelatihEmail", "==", session.email)
+                );
+                const snap = await getDocs(q);
+                window._jadwalCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                window._jadwalCache.sort((a, b) => (a.tanggal || '').localeCompare(b.tanggal || ''));
+
+                renderJadwal();
+            } catch (e) {
+                console.error(e);
+                container.innerHTML = '<div class="card" style="text-align:center; color:var(--danger);">Gagal memuat jadwal. Coba refresh halaman.</div>';
+            }
+        }
+
+        function renderJadwal() {
+            const container = document.getElementById('jadwal-container');
+            const today = todayStr();
+            const jadwal = window._jadwalCache;
+
+            if (!jadwal.length) {
+                container.innerHTML = `
+                    <div class="card" style="text-align:center; padding:40px;">
+                        <i class="fa-solid fa-calendar-xmark" style="font-size:42px; color:#ccc; margin-bottom:15px;"></i>
+                        <h3 style="color:var(--text-dark); font-size:16px; margin-bottom:6px;">Belum Ada Jadwal</h3>
+                        <p style="color:var(--text-light); font-size:13px;">
+                            Admin belum menugaskan jadwal untuk Anda. Hubungi admin untuk info lebih lanjut.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            const todayList = jadwal.filter(j => j.tanggal === today);
+            const upcoming = jadwal.filter(j => j.tanggal > today);
+            const past = jadwal.filter(j => j.tanggal < today).reverse();
+
+            let html = '';
+
+            if (todayList.length) {
+                html += `<div class="section-label"><i class="fa-solid fa-star"></i> Jadwal Hari Ini</div>`;
+                todayList.forEach(j => { html += renderJadwalCard(j, 'today'); });
+            }
+
+            if (upcoming.length) {
+                html += `<div class="section-label"><i class="fa-solid fa-forward"></i> Jadwal Mendatang</div>`;
+                upcoming.forEach(j => { html += renderJadwalCard(j, ''); });
+            }
+
+            if (past.length) {
+                html += `<div class="section-label"><i class="fa-solid fa-clock-rotate-left"></i> Jadwal Sebelumnya</div>`;
+                past.slice(0, 20).forEach(j => { html += renderJadwalCard(j, 'past'); });
+            }
+
+            container.innerHTML = html;
+        }
+
+        function renderJadwalCard(j, variant) {
+            const dt = new Date((j.tanggal || '') + 'T00:00:00');
+            const day = isNaN(dt) ? '?' : dt.getDate();
+            const monthName = isNaN(dt) ? '???' : dt.toLocaleDateString('id-ID', { month: 'short' });
+            const isToday = j.tanggal === todayStr();
+            const canFill = j.tanggal <= todayStr();
+
+            const badgeJenis = `<span class="badge badge-${j.jenis || 'latihan'}">${(j.jenis || 'latihan').toUpperCase()}</span>`;
+            const badgeUmur = `<span class="badge ${getAgeGroupBadge(j.kelompokUmur)}">${escapeHtml(j.kelompokUmur || '-')}</span>`;
+            const badgeToday = isToday ? `<span class="badge badge-today">HARI INI</span>` : '';
+
+            const actions = canFill ? `
+                <button class="btn-action btn-absensi" onclick="openModalAbsensi('${j.id}')">
+                    <i class="fa-solid fa-clipboard-check"></i> Isi Absensi
+                </button>
+                <button class="btn-action btn-raport" onclick="openModalRaport('${j.id}')">
+                    <i class="fa-solid fa-file-lines"></i> Isi Raport
+                </button>
+            ` : `
+                <span style="font-size:12px; color:var(--text-light); font-style:italic;">
+                    <i class="fa-solid fa-lock"></i> Absensi dibuka saat hari H
+                </span>
+            `;
+
+            return `
+                <div class="jadwal-card ${variant}">
+                    <div class="jadwal-date-box">
+                        <div class="day">${day}</div>
+                        <div class="month">${monthName}</div>
+                    </div>
+                    <div class="jadwal-info">
+                        <h4>${badgeJenis} ${badgeUmur} ${badgeToday}</h4>
+                        <div class="meta">
+                            <span><i class="fa-solid fa-clock"></i> ${escapeHtml(j.jamMulai || '-')} – ${escapeHtml(j.jamSelesai || '-')}</span>
+                            <span><i class="fa-solid fa-location-dot"></i> ${escapeHtml(j.lokasi || '-')}</span>
+                        </div>
+                        ${j.keterangan ? `<div style="font-size:12px; color:var(--text-light); margin-top:4px; font-style:italic;">${escapeHtml(j.keterangan)}</div>` : ''}
+                    </div>
+                    <div class="jadwal-actions">${actions}</div>
+                </div>
+            `;
+        }
+
+        // ============ MODAL ABSENSI ============
+        window.openModalAbsensi = async function(jadwalId) {
+            const j = window._jadwalCache.find(x => x.id === jadwalId);
+            if (!j) return;
+            window._currentJadwal = j;
+
+            document.getElementById('absensi-subtitle').textContent =
+                `${j.kelompokUmur} • ${formatDate(j.tanggal)} • ${j.lokasi || '-'}`;
+            document.getElementById('absensi-catatan').value = '';
+            document.getElementById('absensi-content').innerHTML =
+                '<p style="text-align:center; color:var(--text-light); font-size:13px; padding:20px;"><i class="fa-solid fa-spinner fa-spin"></i> Memuat siswa...</p>';
+
+            document.getElementById('modal-absensi').classList.add('show');
+
+            try {
+                // Load siswa di kelompok umur ini
+                const qs = query(
+                    collection(db, "bankid_students"),
+                    where("ageGroup", "==", j.kelompokUmur),
+                    where("status", "==", "active")
+                );
+                const snapSiswa = await getDocs(qs);
+                const siswa = snapSiswa.docs.map(d => ({ id: d.id, ...d.data() }));
+                siswa.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+                if (!siswa.length) {
+                    document.getElementById('absensi-content').innerHTML =
+                        '<div style="text-align:center; padding:20px; color:var(--text-light); font-size:13px;">Belum ada siswa aktif di kelompok umur ini.</div>';
+                    return;
+                }
+
+                // Cek absensi existing untuk jadwal ini
+                const qa = query(collection(db, "bankid_attendance"), where("scheduleId", "==", jadwalId));
+                const snapAbs = await getDocs(qa);
+                let existingMap = {};
+                let existingCatatan = '';
+                if (!snapAbs.empty) {
+                    const data = snapAbs.docs[0].data();
+                    (data.records || []).forEach(r => { existingMap[r.studentId] = r.status; });
+                    existingCatatan = data.catatan || '';
+                    document.getElementById('absensi-catatan').value = existingCatatan;
+                }
+
+                let rowsHtml = siswa.map(s => {
+                    const current = existingMap[s.id] || 'hadir';
+                    return `
+                        <tr>
+                            <td style="padding-left:12px;"><b>${escapeHtml(s.name)}</b></td>
+                            <td>
+                                <div class="radio-group">
+                                    <label data-status="hadir" title="Hadir"><input type="radio" name="abs_${s.id}" value="hadir" ${current === 'hadir' ? 'checked' : ''}>H</label>
+                                    <label data-status="sakit" title="Sakit"><input type="radio" name="abs_${s.id}" value="sakit" ${current === 'sakit' ? 'checked' : ''}>S</label>
+                                    <label data-status="izin" title="Izin"><input type="radio" name="abs_${s.id}" value="izin" ${current === 'izin' ? 'checked' : ''}>I</label>
+                                    <label data-status="alpa" title="Alpa"><input type="radio" name="abs_${s.id}" value="alpa" ${current === 'alpa' ? 'checked' : ''}>A</label>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                document.getElementById('absensi-content').innerHTML = `
+                    <div style="overflow-x:auto;">
+                        <table class="absensi-table">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">Nama Siswa (${siswa.length} anak)</th>
+                                    <th style="text-align:center;">H / S / I / A</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                    <p style="font-size:11px; color:var(--text-light); margin-top:8px; font-style:italic;">
+                        <b>H</b> = Hadir, <b>S</b> = Sakit, <b>I</b> = Izin, <b>A</b> = Alpa
+                    </p>
+                `;
+            } catch (e) {
+                console.error(e);
+                document.getElementById('absensi-content').innerHTML =
+                    '<p style="color:var(--danger); text-align:center; padding:20px; font-size:13px;">Gagal memuat data siswa.</p>';
+            }
+        };
+
+        window.closeModalAbsensi = function() {
+            document.getElementById('modal-absensi').classList.remove('show');
+            window._currentJadwal = null;
+        };
+
+        window.submitAbsensi = async function() {
+            const j = window._currentJadwal;
+            if (!j) return;
+
+            const btn = document.getElementById('btn-submit-absensi');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+
+            try {
+                // Kumpulkan data absensi
+                const records = [];
+                const radios = document.querySelectorAll('#absensi-content input[type="radio"]:checked');
+                const nameMap = {};
+                document.querySelectorAll('#absensi-content tbody tr').forEach(tr => {
+                    const nameCell = tr.querySelector('td:first-child b');
+                    const radio = tr.querySelector('input[type="radio"]:checked');
+                    if (radio && nameCell) {
+                        const studentId = radio.name.replace('abs_', '');
+                        records.push({
+                            studentId,
+                            studentName: nameCell.textContent,
+                            status: radio.value
+                        });
+                    }
+                });
+
+                if (!records.length) {
+                    showAlert('alert-absensi', 'Tidak ada siswa untuk disimpan.', 'error');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Absensi';
+                    return;
+                }
+
+                const catatan = document.getElementById('absensi-catatan').value.trim();
+
+                // Cek existing
+                const qa = query(collection(db, "bankid_attendance"), where("scheduleId", "==", j.id));
+                const snapAbs = await getDocs(qa);
+
+                const payload = {
+                    scheduleId: j.id,
+                    jadwalTanggal: j.tanggal,
+                    jadwalJenis: j.jenis,
+                    jadwalJamMulai: j.jamMulai,
+                    jadwalJamSelesai: j.jamSelesai,
+                    lokasi: j.lokasi,
+                    kelompokUmur: j.kelompokUmur,
+                    pelatihEmail: session.email,
+                    pelatihName: session.name,
+                    records,
+                    catatan,
+                    updatedAt: new Date()
+                };
+
+                if (!snapAbs.empty) {
+                    // Update
+                    await updateDoc(doc(db, "bankid_attendance", snapAbs.docs[0].id), payload);
+                } else {
+                    // Create
+                    payload.createdAt = new Date();
+                    await addDoc(collection(db, "bankid_attendance"), payload);
+                }
+
+                showAlert('alert-jadwal', '✅ Absensi berhasil disimpan.', 'success');
+                closeModalAbsensi();
+            } catch (e) {
+                console.error(e);
+                showAlert('alert-absensi', 'Gagal menyimpan absensi.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Absensi';
+            }
+        };
+
+        // ============ MODAL RAPORT ============
+        window.openModalRaport = async function(jadwalId) {
+            const j = window._jadwalCache.find(x => x.id === jadwalId);
+            if (!j) return;
+            window._currentJadwal = j;
+
+            document.getElementById('raport-subtitle').textContent =
+                `${j.kelompokUmur} • ${formatDate(j.tanggal)} • ${j.lokasi || '-'}`;
+            document.getElementById('raport-periode').value = currentMonthKey();
+            document.getElementById('raport-form-area').style.display = 'none';
+            document.getElementById('alert-raport').style.display = 'none';
+
+            document.getElementById('modal-raport').classList.add('show');
+
+            // Load siswa kelompok umur ini
+            try {
+                const qs = query(
+                    collection(db, "bankid_students"),
+                    where("ageGroup", "==", j.kelompokUmur),
+                    where("status", "==", "active")
+                );
+                const snapSiswa = await getDocs(qs);
+                const siswa = snapSiswa.docs.map(d => ({ id: d.id, ...d.data() }));
+                siswa.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+                const sel = document.getElementById('raport-siswa');
+                sel.innerHTML = '<option value="">— Pilih Siswa —</option>' +
+                    siswa.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+
+                window._currentSiswaRaport = siswa;
+            } catch (e) {
+                console.error(e);
+                alert('Gagal memuat siswa.');
+            }
+        };
+
+        window.closeModalRaport = function() {
+            document.getElementById('modal-raport').classList.remove('show');
+            window._currentJadwal = null;
+            window._currentSiswaRaport = [];
+        };
+
+        window.loadExistingRaport = async function() {
+            const studentId = document.getElementById('raport-siswa').value;
+            const periode = document.getElementById('raport-periode').value;
+            const formArea = document.getElementById('raport-form-area');
+
+            if (!studentId) {
+                formArea.style.display = 'none';
+                return;
+            }
+
+            formArea.style.display = 'block';
+
+            // Reset form
+            ['score-dribbling','score-passing','score-shooting','score-control','score-attitude','score-rata','raport-catatan'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+
+            if (!periode) return;
+
+            try {
+                const qr = query(
+                    collection(db, "bankid_raports"),
+                    where("studentId", "==", studentId),
+                    where("periode", "==", periode),
+                    where("pelatihEmail", "==", session.email)
+                );
+                const snap = await getDocs(qr);
+                if (!snap.empty) {
+                    const d = snap.docs[0].data();
+                    const s = d.scores || {};
+                    document.getElementById('score-dribbling').value = s.dribbling ?? '';
+                    document.getElementById('score-passing').value = s.passing ?? '';
+                    document.getElementById('score-shooting').value = s.shooting ?? '';
+                    document.getElementById('score-control').value = s.ballControl ?? '';
+                    document.getElementById('score-attitude').value = s.attitude ?? '';
+                    document.getElementById('raport-catatan').value = d.catatan || '';
+                    hitungRataRata();
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        };
+
+        function hitungRataRata() {
+            const fields = ['score-dribbling','score-passing','score-shooting','score-control','score-attitude'];
+            const vals = fields.map(id => Number(document.getElementById(id).value)).filter(v => v > 0);
+            if (!vals.length) { document.getElementById('score-rata').value = ''; return; }
+            const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+            document.getElementById('score-rata').value = avg.toFixed(1);
+        }
+
+        // Hitung rata-rata otomatis saat input berubah
+        ['score-dribbling','score-passing','score-shooting','score-control','score-attitude'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', hitungRataRata);
+        });
+
+        window.submitRaport = async function() {
+            const studentId = document.getElementById('raport-siswa').value;
+            const periode = document.getElementById('raport-periode').value;
+
+            if (!studentId || !periode) {
+                showAlert('alert-raport', 'Pilih siswa dan periode terlebih dahulu.', 'error');
+                return;
+            }
+
+            const scores = {
+                dribbling: Number(document.getElementById('score-dribbling').value) || 0,
+                passing: Number(document.getElementById('score-passing').value) || 0,
+                shooting: Number(document.getElementById('score-shooting').value) || 0,
+                ballControl: Number(document.getElementById('score-control').value) || 0,
+                attitude: Number(document.getElementById('score-attitude').value) || 0
+            };
+
+            if (Object.values(scores).some(v => v < 0 || v > 100)) {
+                showAlert('alert-raport', 'Nilai harus antara 0–100.', 'error');
+                return;
+            }
+
+            const catatan = document.getElementById('raport-catatan').value.trim();
+            const siswa = (window._currentSiswaRaport || []).find(s => s.id === studentId);
+            const j = window._currentJadwal;
+
+            const btn = document.getElementById('btn-submit-raport');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+
+            try {
+                // Cek existing raport (studentId + periode + pelatihEmail)
+                const qr = query(
+                    collection(db, "bankid_raports"),
+                    where("studentId", "==", studentId),
+                    where("periode", "==", periode),
+                    where("pelatihEmail", "==", session.email)
+                );
+                const snap = await getDocs(qr);
+
+                const payload = {
+                    studentId,
+                    studentName: siswa?.name || '-',
+                    ageGroup: siswa?.ageGroup || j.kelompokUmur,
+                    periode,
+                    scores,
+                    catatan,
+                    pelatihEmail: session.email,
+                    pelatihName: session.name,
+                    scheduleId: j.id,
+                    updatedAt: new Date()
+                };
+
+                if (!snap.empty) {
+                    await updateDoc(doc(db, "bankid_raports", snap.docs[0].id), payload);
+                    showAlert('alert-raport', '✅ Raport berhasil diperbarui.', 'success');
+                } else {
+                    payload.createdAt = new Date();
+                    await addDoc(collection(db, "bankid_raports"), payload);
+                    showAlert('alert-raport', '✅ Raport berhasil disimpan.', 'success');
+                }
+
+                setTimeout(() => {
+                    // Reset ke pilihan siswa (bisa lanjut isi siswa lain)
+                    document.getElementById('raport-siswa').value = '';
+                    document.getElementById('raport-form-area').style.display = 'none';
+                }, 1200);
+            } catch (e) {
+                console.error(e);
+                showAlert('alert-raport', 'Gagal menyimpan raport.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Raport';
+            }
+        };
+
+        // ============ TAB 2: RIWAYAT ABSENSI ============
+        async function loadRiwayatAbsensi() {
+            const tbody = document.getElementById('tbody-absensi');
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="8">Memuat data...</td></tr>';
+            try {
+                const q = query(collection(db, "bankid_attendance"), where("pelatihEmail", "==", session.email));
+                const snap = await getDocs(q);
+                window._absensiCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                window._absensiCache.sort((a, b) => (b.jadwalTanggal || '').localeCompare(a.jadwalTanggal || ''));
+                renderAbsensiTable();
+            } catch (e) {
+                console.error(e);
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="8">Gagal memuat data.</td></tr>';
+            }
+        }
+
+        function renderAbsensiTable() {
+            const tbody = document.getElementById('tbody-absensi');
+            const rows = window._absensiCache;
+            if (!rows.length) {
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="8">Belum ada riwayat absensi.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = rows.map(a => {
+                const r = a.records || [];
+                const count = st => r.filter(x => x.status === st).length;
+                return `
+                    <tr>
+                        <td>${formatDate(a.jadwalTanggal)}</td>
+                        <td><span class="badge ${getAgeGroupBadge(a.kelompokUmur)}">${escapeHtml(a.kelompokUmur || '-')}</span></td>
+                        <td>${escapeHtml(a.jadwalJamMulai || '-')} – ${escapeHtml(a.jadwalJamSelesai || '-')}</td>
+                        <td><span class="badge badge-hadir">${count('hadir')}</span></td>
+                        <td><span class="badge badge-sakit">${count('sakit')}</span></td>
+                        <td><span class="badge badge-izin">${count('izin')}</span></td>
+                        <td><span class="badge badge-alpa">${count('alpa')}</span></td>
+                        <td>
+                            <button class="btn-action btn-outline btn-sm" onclick="showDetailAbsensi('${a.id}')">
+                                <i class="fa-solid fa-eye"></i> Lihat
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        window.showDetailAbsensi = function(id) {
+            const a = window._absensiCache.find(x => x.id === id);
+            if (!a) return;
+            const records = a.records || [];
+            let rowsHtml = records.map(r => `
+                <tr>
+                    <td>${escapeHtml(r.studentName)}</td>
+                    <td style="text-align:center;"><span class="badge badge-${r.status}">${r.status.toUpperCase()}</span></td>
+                </tr>
+            `).join('');
+
+            document.getElementById('detail-absensi-content').innerHTML = `
+                <div style="margin-bottom:14px; font-size:13px; color:var(--text-light);">
+                    <div><b>Tanggal:</b> ${formatDate(a.jadwalTanggal)}</div>
+                    <div><b>Kel. Umur:</b> ${escapeHtml(a.kelompokUmur || '-')} • <b>Waktu:</b> ${escapeHtml(a.jadwalJamMulai)}–${escapeHtml(a.jadwalJamSelesai)}</div>
+                    <div><b>Lokasi:</b> ${escapeHtml(a.lokasi || '-')}</div>
+                    ${a.catatan ? `<div style="margin-top:8px; padding:8px 10px; background:#fafafa; border-radius:6px; font-style:italic;">📝 ${escapeHtml(a.catatan)}</div>` : ''}
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Nama Siswa</th><th style="text-align:center;">Status</th></tr></thead>
+                        <tbody>${rowsHtml || '<tr class="empty-row"><td colspan="2">Tidak ada data.</td></tr>'}</tbody>
+                    </table>
+                </div>
+            `;
+            document.getElementById('modal-detail-absensi').classList.add('show');
+        };
+
+        window.closeModalDetailAbsensi = function() {
+            document.getElementById('modal-detail-absensi').classList.remove('show');
+        };
+
+        // ============ TAB 3: RIWAYAT RAPORT ============
+        async function loadRiwayatRaport() {
+            const tbody = document.getElementById('tbody-raport');
+            tbody.innerHTML = '<tr class="empty-row"><td colspan="6">Memuat data...</td></tr>';
+            const inp = document.getElementById('filter-raport-bulan');
+            if (!inp.value) inp.value = currentMonthKey();
+
+            try {
+                const q = query(collection(db, "bankid_raports"), where("pelatihEmail", "==", session.email));
+                const snap = await getDocs(q);
+                window._raportCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                window._raportCache.sort((a, b) => (b.createdAt?.toDate?.() || new Date(0)) - (a.createdAt?.toDate?.() || new Date(0)));
+                renderRaportTable();
+            } catch (e) {
+                console.error(e);
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="6">Gagal memuat data.</td></tr>';
+            }
+        }
+
+        window.renderRaportTable = function() {
+            const tbody = document.getElementById('tbody-raport');
+            const filter = document.getElementById('filter-raport-bulan').value;
+            let rows = window._raportCache.slice();
+            if (filter) rows = rows.filter(r => r.periode === filter);
+
+            if (!rows.length) {
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="6">Belum ada raport untuk periode ini.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rows.map(r => {
+                const s = r.scores || {};
+                const vals = [s.dribbling, s.passing, s.shooting, s.ballControl, s.attitude].filter(v => v > 0);
+                const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : '-';
+                return `
+                    <tr>
+                        <td>${formatDate(r.createdAt)}</td>
+                        <td><b>${escapeHtml(r.studentName || '-')}</b></td>
+                        <td><span class="badge ${getAgeGroupBadge(r.ageGroup)}">${escapeHtml(r.ageGroup || '-')}</span></td>
+                        <td>${monthKeyToLabel(r.periode)}</td>
+                        <td><b style="color:var(--primary-color);">${avg}</b></td>
+                        <td>
+                            <button class="btn-action btn-outline btn-sm" onclick="showDetailRaport('${r.id}')">
+                                <i class="fa-solid fa-eye"></i> Lihat
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        window.showDetailRaport = function(id) {
+            const r = window._raportCache.find(x => x.id === id);
+            if (!r) return;
+            const s = r.scores || {};
+            const items = [
+                ['Dribbling', s.dribbling],
+                ['Passing', s.passing],
+                ['Shooting', s.shooting],
+                ['Ball Control', s.ballControl],
+                ['Attitude', s.attitude]
+            ];
+            const vals = items.map(x => Number(x[1])).filter(v => v > 0);
+            const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : '-';
+
+            document.getElementById('detail-raport-content').innerHTML = `
+                <div style="margin-bottom:14px; font-size:13px;">
+                    <div><b>Siswa:</b> ${escapeHtml(r.studentName)}</div>
+                    <div><b>Kel. Umur:</b> ${escapeHtml(r.ageGroup)} • <b>Periode:</b> ${monthKeyToLabel(r.periode)}</div>
+                </div>
+                <div class="score-grid">
+                    ${items.map(([label, val]) => `
+                        <div class="score-item">
+                            <label>${label}</label>
+                            <div style="font-size:20px; font-weight:700; color:var(--primary-color); text-align:center; padding:4px 0;">${val ?? '-'}</div>
+                        </div>
+                    `).join('')}
+                    <div class="score-item">
+                        <label>Rata-rata</label>
+                        <div style="font-size:20px; font-weight:700; color:var(--success); text-align:center; padding:4px 0;">${avg}</div>
+                    </div>
+                </div>
+                ${r.catatan ? `<div style="margin-top:14px; padding:12px; background:#fafafa; border-radius:8px; font-size:13px; border-left:3px solid var(--primary-color);"><b>Catatan:</b><br>${escapeHtml(r.catatan)}</div>` : ''}
+            `;
+            document.getElementById('modal-detail-raport').classList.add('show');
+        };
+
+        window.closeModalDetailRaport = function() {
+            document.getElementById('modal-detail-raport').classList.remove('show');
+        };
+
+        // ============ INIT ============
+        loadJadwal();
+
+        // Tutup modal dengan klik background
+        ['modal-absensi', 'modal-raport', 'modal-detail-absensi', 'modal-detail-raport'].forEach(id => {
+            document.getElementById(id).addEventListener('click', (e) => {
+                if (e.target.id === id) {
+                    if (id === 'modal-absensi') window.closeModalAbsensi();
+                    if (id === 'modal-raport') window.closeModalRaport();
+                    if (id === 'modal-detail-absensi') window.closeModalDetailAbsensi();
+                    if (id === 'modal-detail-raport') window.closeModalDetailRaport();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
