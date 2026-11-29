@@ -11,9 +11,9 @@
     
     <style>
         :root {
-            --primary-color: #2e7d32; /* Hijau Lapangan */
-            --primary-hover: #1b5e20;
-            --secondary-color: #1565c0; /* Biru Profesional */
+            --primary-color: #d32f2f; /* Merah */
+            --primary-hover: #b71c1c; /* Merah Gelap */
+            --secondary-color: #c62828; /* Merah Tua */
             --bg-color: #f4f7f6;
             --text-dark: #333;
             --text-light: #666;
@@ -92,7 +92,7 @@
             align-items: center;
             justify-content: space-between;
             padding: 80px 10%;
-            background: linear-gradient(135deg, #e8f5e9 0%, #f4f7f6 100%);
+            background: linear-gradient(135deg, #ffebee 0%, #f4f7f6 100%); /* Ubah ke kemerahan */
             min-height: 80vh;
         }
 
@@ -291,29 +291,42 @@
         </div>
 
         <!-- Kartu Login / Daftar -->
-        <div class="auth-container">
+               <div class="auth-container">
             <div class="auth-tabs">
-                <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Masuk</button>
-                <button class="auth-tab" id="tab-register" onclick="switchTab('register')">Daftar Akun</button>
+                <button class="auth-tab active" id="tab-manajemen" onclick="switchTab('manajemen')">Manajemen</button>
+                <button class="auth-tab" id="tab-walimurid" onclick="switchTab('walimurid')">Wali Murid</button>
             </div>
 
             <div class="auth-form-container">
                 <!-- Alert Box -->
                 <div id="alert-box" class="alert"></div>
 
-                <!-- FORM LOGIN -->
-                <form id="form-login">
+                <!-- FORM LOGIN MANAJEMEN (Admin/Pelatih) -->
+                <form id="form-login-manajemen">
                     <div class="form-group">
-                        <label>Email</label>
-                        <input type="email" id="login-email" placeholder="Masukkan email Anda" required>
+                        <label>Email Manajemen</label>
+                        <input type="email" id="login-mgmt-email" placeholder="Masukkan email admin/pelatih" required>
                     </div>
                     <div class="form-group">
                         <label>Password</label>
-                        <input type="password" id="login-password" placeholder="Masukkan password" required>
+                        <input type="password" id="login-mgmt-password" placeholder="Masukkan password" required>
                     </div>
-                    <button type="submit" class="btn-submit" id="btn-login">Masuk ke Dashboard</button>
-                    <p style="text-align: center; margin-top: 15px; font-size: 13px; color: var(--text-light);">
-                        *Khusus Admin & Pelatih, silakan hubungi pengurus untuk akun.
+                    <button type="submit" class="btn-submit" id="btn-login-mgmt">Masuk sebagai Manajemen</button>
+                </form>
+
+                <!-- FORM LOGIN WALI MURID -->
+                <form id="form-login-walimurid" class="hidden">
+                    <div class="form-group">
+                        <label>Email Wali Murid</label>
+                        <input type="email" id="login-wm-email" placeholder="Masukkan email Anda" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="login-wm-password" placeholder="Masukkan password" required>
+                    </div>
+                    <button type="submit" class="btn-submit" id="btn-login-wm">Masuk sebagai Wali Murid</button>
+                    <p style="text-align: center; margin-top: 15px; font-size: 14px;">
+                        Belum punya akun? <a href="#" onclick="toggleRegister(true)" style="color: var(--primary-color); font-weight: bold; text-decoration: none;">Daftar Sekarang</a>
                     </p>
                 </form>
 
@@ -336,6 +349,9 @@
                         <input type="password" id="reg-password" placeholder="Buat password minimal 6 karakter" required minlength="6">
                     </div>
                     <button type="submit" class="btn-submit" id="btn-register">Daftar Sekarang</button>
+                    <p style="text-align: center; margin-top: 15px; font-size: 14px;">
+                        Sudah punya akun? <a href="#" onclick="toggleRegister(false)" style="color: var(--primary-color); font-weight: bold; text-decoration: none;">Login disini</a>
+                    </p>
                 </form>
             </div>
         </div>
@@ -366,25 +382,46 @@
         const db = getFirestore(app);
 
         // 3. Logika UI (Switch Tab)
+        // Logika UI (Switch Tab Manajemen / Wali Murid)
         window.switchTab = function(type) {
-            const formLogin = document.getElementById('form-login');
+            const formMgmt = document.getElementById('form-login-manajemen');
+            const formWm = document.getElementById('form-login-walimurid');
             const formRegister = document.getElementById('form-register');
-            const tabLogin = document.getElementById('tab-login');
-            const tabRegister = document.getElementById('tab-register');
+            const tabMgmt = document.getElementById('tab-manajemen');
+            const tabWm = document.getElementById('tab-walimurid');
             const alertBox = document.getElementById('alert-box');
 
-            alertBox.style.display = 'none'; // Sembunyikan alert saat ganti tab
+            alertBox.style.display = 'none';
 
-            if (type === 'login') {
-                formLogin.classList.remove('hidden');
+            if (type === 'manajemen') {
+                formMgmt.classList.remove('hidden');
+                formWm.classList.add('hidden');
                 formRegister.classList.add('hidden');
-                tabLogin.classList.add('active');
-                tabRegister.classList.remove('active');
+                tabMgmt.classList.add('active');
+                tabWm.classList.remove('active');
             } else {
-                formLogin.classList.add('hidden');
+                formMgmt.classList.add('hidden');
+                formWm.classList.remove('hidden'); // Tampilkan login wali murid dulu
+                formRegister.classList.add('hidden');
+                tabMgmt.classList.remove('active');
+                tabWm.classList.add('active');
+            }
+        }
+
+        // Logika UI (Buka Form Daftar)
+        window.toggleRegister = function(showRegister) {
+            const formWm = document.getElementById('form-login-walimurid');
+            const formRegister = document.getElementById('form-register');
+            const alertBox = document.getElementById('alert-box');
+            
+            alertBox.style.display = 'none';
+
+            if (showRegister) {
+                formWm.classList.add('hidden');
                 formRegister.classList.remove('hidden');
-                tabLogin.classList.remove('active');
-                tabRegister.classList.add('active');
+            } else {
+                formWm.classList.remove('hidden');
+                formRegister.classList.add('hidden');
             }
         }
 
@@ -446,17 +483,17 @@
         });
 
         // 5. Logika Form LOGIN (Cek ke Firestore)
-        document.getElementById('form-login').addEventListener('submit', async (e) => {
+            // Logika Form LOGIN MANAJEMEN (Admin & Pelatih)
+        document.getElementById('form-login-manajemen').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const btn = document.getElementById('btn-login');
+            const btn = document.getElementById('btn-login-mgmt');
             btn.disabled = true;
             btn.textContent = 'Memeriksa...';
 
-            const email = document.getElementById('login-email').value;
-            const password = document.getElementById('login-password').value;
+            const email = document.getElementById('login-mgmt-email').value;
+            const password = document.getElementById('login-mgmt-password').value;
 
             try {
-                // Cari user berdasarkan email dan password (Simulasi Login)
                 const q = query(collection(db, "users"), 
                     where("email", "==", email),
                     where("password", "==", password)
@@ -466,34 +503,81 @@
                 if (querySnapshot.empty) {
                     showAlert('Email atau Password salah!', 'error');
                     btn.disabled = false;
-                    btn.textContent = 'Masuk ke Dashboard';
+                    btn.textContent = 'Masuk sebagai Manajemen';
                     return;
                 }
 
-                // Jika ketemu, ambil data user
                 let userData;
-                querySnapshot.forEach((doc) => {
-                    userData = doc.data();
-                });
+                querySnapshot.forEach((doc) => { userData = doc.data(); });
+
+                if (userData.role !== 'admin' && userData.role !== 'pelatih') {
+                    showAlert('Akun ini bukan akun Manajemen/Pelatih.', 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Masuk sebagai Manajemen';
+                    return;
+                }
 
                 showAlert(`Selamat datang, ${userData.name}!`, 'success');
-
-                // Redirect berdasarkan role
                 setTimeout(() => {
                     if (userData.role === 'admin') {
                         window.location.href = 'manajemen.html';
-                    } else if (userData.role === 'pelatih') {
-                        window.location.href = 'pelatih.html';
                     } else {
-                        window.location.href = 'wali-murid.html';
+                        window.location.href = 'pelatih.html';
                     }
                 }, 1500);
 
             } catch (error) {
                 console.error("Error login: ", error);
-                showAlert('Terjadi kesalahan sistem saat login.', 'error');
+                showAlert('Terjadi kesalahan sistem.', 'error');
                 btn.disabled = false;
-                btn.textContent = 'Masuk ke Dashboard';
+                btn.textContent = 'Masuk sebagai Manajemen';
+            }
+        });
+
+        // Logika Form LOGIN WALI MURID
+        document.getElementById('form-login-walimurid').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-login-wm');
+            btn.disabled = true;
+            btn.textContent = 'Memeriksa...';
+
+            const email = document.getElementById('login-wm-email').value;
+            const password = document.getElementById('login-wm-password').value;
+
+            try {
+                const q = query(collection(db, "users"), 
+                    where("email", "==", email),
+                    where("password", "==", password)
+                );
+                const querySnapshot = await getDocs(q);
+
+                if (querySnapshot.empty) {
+                    showAlert('Email atau Password salah!', 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Masuk sebagai Wali Murid';
+                    return;
+                }
+
+                let userData;
+                querySnapshot.forEach((doc) => { userData = doc.data(); });
+
+                if (userData.role !== 'wali_murid') {
+                    showAlert('Akun ini bukan akun Wali Murid.', 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Masuk sebagai Wali Murid';
+                    return;
+                }
+
+                showAlert(`Selamat datang, ${userData.name}!`, 'success');
+                setTimeout(() => {
+                    window.location.href = 'wali-murid.html';
+                }, 1500);
+
+            } catch (error) {
+                console.error("Error login: ", error);
+                showAlert('Terjadi kesalahan sistem.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Masuk sebagai Wali Murid';
             }
         });
     </script>
