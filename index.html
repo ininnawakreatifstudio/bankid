@@ -47,13 +47,22 @@
             z-index: 100;
         }
 
-        .logo {
+                .logo {
             font-size: 24px;
             font-weight: 700;
             color: var(--primary-color);
             display: flex;
             align-items: center;
             gap: 10px;
+        }
+
+        /* Tambahan untuk Logo Gambar */
+        .logo img {
+            height: 45px; /* Sesuaikan tinggi logo jika terlalu besar/kecil */
+            width: auto;  /* Menjaga rasio bebas (tidak gepeng) */
+            background: transparent; /* Memastikan background transparan */
+            border: none; /* Menghilangkan frame */
+            box-shadow: none; /* Menghilangkan bayangan */
         }
 
         .nav-links {
@@ -265,7 +274,10 @@
     <!-- Navbar -->
     <nav>
         <div class="logo">
-            <i class="fa-solid fa-futbol"></i> Bandar Kids Soccer School
+                    <div class="logo">
+            <img src="logobankid.png" alt="Logo Bandar Kids">
+            Bandar Kids Soccer School
+        </div>
         </div>
         <div class="nav-links">
             <a href="#">Beranda</a>
