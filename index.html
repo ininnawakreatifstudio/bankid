@@ -460,7 +460,7 @@
 
             try {
                 // Cek apakah email sudah terdaftar
-                const q = query(collection(db, "users"), where("email", "==", email));
+                const q = query(collection(db, "bankid_users"), where("email", "==", email));
                 const querySnapshot = await getDocs(q);
                 
                 if (!querySnapshot.empty) {
@@ -471,7 +471,7 @@
                 }
 
                 // Simpan ke Firestore
-                await addDoc(collection(db, "users"), {
+                await addDoc(collection(db, "bankid_users"), {
                     name: name,
                     email: email,
                     phone: phone,
@@ -506,7 +506,7 @@
             const password = document.getElementById('login-mgmt-password').value;
 
             try {
-                const q = query(collection(db, "users"), 
+                const q = query(collection(db, "bankid_users"), 
                     where("email", "==", email),
                     where("password", "==", password)
                 );
@@ -557,7 +557,7 @@
             const password = document.getElementById('login-wm-password').value;
 
             try {
-                const q = query(collection(db, "users"), 
+                const q = query(collection(db, "bankid_users"), 
                     where("email", "==", email),
                     where("password", "==", password)
                 );
