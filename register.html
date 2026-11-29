@@ -1,0 +1,111 @@
+    <!-- FIREBASE SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAehuT1RmzdPa4EuCrKIF9EQmnAYLfMR4M",
+            authDomain: "project-client-381ae.firebaseapp.com",
+            projectId: "project-client-381ae",
+            storageBucket: "project-client-381ae.firebasestorage.app",
+            messagingSenderId: "804908618382",
+            appId: "1:804908618382:web:d28880caae37692fea2fdf"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alert-box');
+            alertBox.textContent = message;
+            alertBox.className = `alert alert-${type}`;
+            alertBox.style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        document.getElementById('form-register-lengkap').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-register');
+            btn.disabled = true;
+            btn.textContent = 'Memproses Pendaftaran...';
+
+            // Ambil Data Wali Murid
+            const parentName = document.getElementById('reg-parent-name').value;
+            const email = document.getElementById('reg-email').value;
+            const phone = document.getElementById('reg-phone').value;
+            const password = document.getElementById('reg-password').value;
+
+            // Ambil Data Anak
+            const childName = document.getElementById('reg-child-name').value;
+            const childDob = document.getElementById('reg-child-dob').value;
+            const childAddress = document.getElementById('reg-child-address').value;
+
+            // Ambil Data File (Hanya nama file untuk saat ini, karena integrasi Cloudinary menyusul)
+            const fileKK = document.getElementById('file-kk').files[0]?.name || "Belum diupload";
+            const fileAkta = document.getElementById('file-akta').files[0]?.name || "Belum diupload";
+            const fileIjazah = document.getElementById('file-ijazah').files[0]?.name || "Tidak ada";
+            const fileFoto = document.getElementById('file-foto').files[0]?.name || "Belum diupload";
+
+            try {
+                // 1. Cek apakah email wali murid sudah terdaftar
+                const q = query(collection(db, "bankid_users"), where("email", "==", email));
+                const querySnapshot = await getDocs(q);
+                
+                if (!querySnapshot.empty) {
+                    showAlert('Email sudah terdaftar. Silakan gunakan email lain.', 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Kirim Pendaftaran';
+                    return;
+                }
+
+                // Hitung Umur & Kelompok Umur
+                const birthYear = new Date(childDob).getFullYear();
+                const currentYear = new Date().getFullYear();
+                const age = currentYear - birthYear;
+                let ageGroup = "U-" + (Math.ceil(age/2)*2); // Kalkulasi sederhana kelompok umur (U-10, U-12, dll)
+
+                // 2. Simpan Akun Wali Murid ke koleksi bankid_users
+                await addDoc(collection(db, "bankid_users"), {
+                    name: parentName,
+                    email: email,
+                    phone: phone,
+                    password: password, 
+                    role: "wali_murid", 
+                    status: "active",
+                    createdAt: new Date()
+                });
+
+                // 3. Simpan Data Anak ke koleksi bankid_students (Status Pending menunggu approve admin)
+                await addDoc(collection(db, "bankid_students"), {
+                    parentEmail: email,
+                    name: childName,
+                    dob: childDob,
+                    ageGroup: ageGroup,
+                    address: childAddress,
+                    documents: {
+                        kk: fileKK,
+                        akta: fileAkta,
+                        ijazah: fileIjazah,
+                        foto: fileFoto
+                    },
+                    status: "pending", // Menunggu persetujuan admin
+                    createdAt: new Date()
+                });
+
+                showAlert('Pendaftaran berhasil! Silakan login menggunakan email dan password Anda.', 'success');
+                document.getElementById('form-register-lengkap').reset();
+                
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 3000);
+
+            } catch (error) {
+                console.error("Error: ", error);
+                showAlert('Terjadi kesalahan sistem saat menyimpan data. Coba lagi.', 'error');
+                btn.disabled = false;
+                btn.textContent = 'Kirim Pendaftaran';
+            }
+        });
+    </script>
+</body>
+</html>
