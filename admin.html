@@ -370,7 +370,7 @@
             <section class="tab-content" id="tab-akun">
                 <div class="card">
                     <h2><i class="fa-solid fa-users-gear"></i> Manajemen Akun</h2>
-                    <p class="card-sub">Kelola akun Admin & Pelatih. Akun wali murid biasanya dibuat melalui pendaftaran mandiri.</p>
+            
                     <div id="alert-akun" class="alert"></div>
 
                     <div style="margin-bottom:15px; display:flex; justify-content:flex-end;">
@@ -614,18 +614,40 @@
             }
         }
 
-        window.openModalAkun = function(editData = null) {
-            document.getElementById('modal-akun-title').innerHTML = editData
-                ? '<i class="fa-solid fa-user-pen"></i> Edit Akun'
-                : '<i class="fa-solid fa-user-plus"></i> Tambah Akun Baru';
-            document.getElementById('akun-id-edit').value = editData?.id || '';
-            document.getElementById('akun-nama').value = editData?.name || '';
-            document.getElementById('akun-email').value = editData?.email || '';
-            document.getElementById('akun-telepon').value = editData?.phone || '';
-            document.getElementById('akun-role').value = editData?.role || 'admin';
-            document.getElementById('akun-password').value = editData?.password || '';
-            document.getElementById('modal-akun').classList.add('show');
-        };
+window.openModalAkun = function(editData = null) {
+    const roleSelect = document.getElementById('akun-role');
+    const roleNote = document.getElementById('akun-role-note');
+    const isEditWaliMurid = editData && editData.role === 'wali_murid';
+
+    // Judul modal
+    document.getElementById('modal-akun-title').innerHTML = isEditWaliMurid
+        ? '<i class="fa-solid fa-user-pen"></i> Edit Akun Wali Murid'
+        : (editData
+            ? '<i class="fa-solid fa-user-pen"></i> Edit Akun'
+            : '<i class="fa-solid fa-user-plus"></i> Tambah Akun Baru');
+
+    // Isi form
+    document.getElementById('akun-id-edit').value = editData?.id || '';
+    document.getElementById('akun-nama').value = editData?.name || '';
+    document.getElementById('akun-email').value = editData?.email || '';
+    document.getElementById('akun-telepon').value = editData?.phone || '';
+    document.getElementById('akun-password').value = editData?.password || '';
+
+    if (isEditWaliMurid) {
+        // Wali murid: role tidak bisa diubah, tampil sebagai opsi terkunci
+        roleSelect.innerHTML = '<option value="wali_murid" selected>Wali Murid</option>';
+        roleSelect.disabled = true;
+        roleNote.innerHTML = '🔒 Role <b>Wali Murid</b> tidak dapat diubah dari panel ini. Akun ini terdaftar mandiri melalui <a href="register.html" target="_blank" style="color:var(--primary-color); font-weight:600;">halaman pendaftaran</a>.';
+    } else {
+        // Admin / Pelatih: bisa pilih role & bisa diedit
+        roleSelect.innerHTML = '<option value="admin">Admin</option><option value="pelatih">Pelatih</option>';
+        roleSelect.disabled = false;
+        roleSelect.value = editData?.role || 'admin';
+        roleNote.innerHTML = 'ℹ️ Hanya untuk akun <b>Admin</b> & <b>Pelatih</b>. Akun <b>Wali Murid</b> dibuat otomatis saat mereka mendaftar mandiri di <a href="register.html" target="_blank" style="color:var(--primary-color); font-weight:600;">halaman pendaftaran</a>.';
+    }
+
+    document.getElementById('modal-akun').classList.add('show');
+};
 
         window.closeModalAkun = function() {
             document.getElementById('modal-akun').classList.remove('show');
@@ -658,11 +680,16 @@
             btn.textContent = 'Menyimpan...';
 
             try {
-                if (id) {
-                    // EDIT
-                    await updateDoc(doc(db, "bankid_users", id), {
-                        name: nama, email, phone: telepon, role, password, updatedAt: new Date()
-                    });
+ if (id) {
+    // EDIT — Jangan pernah ubah role wali murid dari panel ini
+    const originalUser = (window._usersCache || []).find(x => x.id === id);
+    const finalRole = originalUser?.role === 'wali_murid' ? 'wali_murid' : role;
+
+    await updateDoc(doc(db, "bankid_users", id), {
+        name: nama, email, phone: telepon,
+        role: finalRole,  // <- pakai finalRole
+        password, updatedAt: new Date()
+    });
                     showAlert('alert-akun', '✅ Akun berhasil diperbarui!', 'success');
                 } else {
                     // CREATE — cek email unik dulu
