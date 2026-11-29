@@ -604,7 +604,12 @@ setTimeout(() => {
                     btn.textContent = 'Masuk sebagai Wali Murid';
                     return;
                 }
-
+        localStorage.setItem('bankid_wali_murid', JSON.stringify({
+            name: userData.name,
+            email: userData.email,
+            role: userData.role,
+            loginAt: Date.now()
+        }));
                 showAlert(`Selamat datang, ${userData.name}!`, 'success');
                 setTimeout(() => {
                     window.location.href = 'wali-murid.html';
