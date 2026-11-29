@@ -47,22 +47,45 @@
             z-index: 100;
         }
 
-                .logo {
-            font-size: 24px;
-            font-weight: 700;
-            color: var(--primary-color);
+        .logo {
             display: flex;
             align-items: center;
             gap: 10px;
         }
 
-        /* Tambahan untuk Logo Gambar */
         .logo img {
-            height: 45px; /* Sesuaikan tinggi logo jika terlalu besar/kecil */
-            width: auto;  /* Menjaga rasio bebas (tidak gepeng) */
-            background: transparent; /* Memastikan background transparan */
-            border: none; /* Menghilangkan frame */
-            box-shadow: none; /* Menghilangkan bayangan */
+            height: 45px;
+            width: auto;
+            background: transparent;
+            border: none;
+        }
+
+        /* Tambahan untuk Teks Logo Bertingkat */
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .brand-name {
+            font-size: 22px; /* Huruf BANKID, sesuaikan jika perlu */
+            font-weight: 700;
+            color: var(--primary-color); /* Merah */
+            letter-spacing: 0.5px;
+        }
+
+        .brand-sub {
+            font-size: 10px; /* Kecil sekali */
+            font-weight: 600;
+            color: var(--primary-color); /* Merah */
+            margin-top: 2px;
+        }
+
+        .brand-loc {
+            font-size: 8px; /* Lebih kecil lagi */
+            font-weight: 500;
+            color: var(--text-dark); /* Hitam */
+            margin-top: 1px;
         }
 
         .nav-links {
@@ -247,24 +270,24 @@
             border-top: 1px solid var(--border-color);
         }
 
-        @media (max-width: 900px) {
-            body {
-                padding-bottom: 70px; /* Memberi ruang di bawah agar tidak tertutup menu */
+        @media (max-width: 768px) {
+            /* Navbar Mobile */
+            nav {
+                padding: 15px 20px;
+                justify-content: flex-start;
             }
-            .hero {
-                flex-direction: column;
-                padding: 40px 5%;
+            .logo img {
+                height: 35px; 
             }
-            .hero-text {
-                padding-right: 0;
-                margin-bottom: 40px;
-                text-align: center;
+            /* Menyesuaikan ukuran teks baru di HP */
+            .brand-name {
+                font-size: 18px;
             }
-            .hero-text h1 {
-                font-size: 32px;
+            .brand-sub {
+                font-size: 9px;
             }
-            .auth-container {
-                width: 100%;
+            .brand-loc {
+                font-size: 7px;
             }
             
             /* Mengubah menu menjadi Bottom Navigation di HP */
@@ -301,16 +324,12 @@
     <nav>
         <div class="logo">
             <img src="logobankid.png" alt="Logo Bandar Kids">
-            Bandar Kids Soccer School
+            <div class="logo-text">
+                <span class="brand-name">BANKID</span>
+                <span class="brand-sub">Bandar Kids Soccer School</span>
+                <span class="brand-loc">Kediri, Jawa Timur</span>
+            </div>
         </div>
-        
-        <div class="nav-links">
-            <a href="#">Beranda</a>
-            <a href="#">Tentang Kami</a>
-            <a href="#">Jadwal</a>
-        </div>
-        
-        <a href="#auth-section" class="btn-login-nav">Masuk / Daftar</a>
     </nav>
 
     <!-- Hero & Auth Section -->
