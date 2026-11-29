@@ -489,7 +489,12 @@
                 tabWm.classList.add('active');
             }
         }
-
+localStorage.setItem('bankid_wali_murid', JSON.stringify({
+    name: userData.name,
+    email: userData.email,
+    role: 'wali_murid',
+    loginAt: Date.now()
+}));
         // Logika UI (Buka Form Daftar)
 
         // Helper: Tampilkan Alert
