@@ -543,7 +543,12 @@ localStorage.setItem('bankid_admin', JSON.stringify({
     role: userData.role,
     loginAt: Date.now()
 }));
-
+localStorage.setItem('bankid_admin', JSON.stringify({
+    name: userData.name,
+    email: userData.email,
+    role: userData.role,
+    loginAt: Date.now()
+}));
 showAlert(`Selamat datang, ${userData.name}!`, 'success');
 setTimeout(() => {
     if (userData.role === 'admin') {
